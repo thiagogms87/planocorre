@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080808" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Plano Corre" />
+  <link rel="apple-touch-icon" href="icone.png" />
+  <title>Plano Corre — Avaliação & Periodização</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080808'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23FFD400' stroke-width='3'/%3E%3Cpath d='M36 10L16 36h14l-4 18 22-28H34l2-16z' fill='%23FFD400'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #121212;
+      --surface-2: #1A1A1A;
+      --surface-3: #222222;
+      --border: #2A2A2A;
+      --text: #F5F5F5;
+      --muted: #A3A3A3;
+      --yellow: #FFD400;
+      --yellow-hover: #E6BF00;
+      --yellow-dim: rgba(255, 212, 0, 0.14);
+      --z1: #38BDF8;
+      --z2: #22C55E;
+      --z3: #FFD400;
+      --z4: #F97316;
+      --z5: #EF4444;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 8, 8, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: #080808;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .brand-title span { color: var(--yellow); }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .vdot-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vdot-pill strong {
+      color: var(--yellow);
+      font-size: 0.95rem;
+    }
+
+    /* Tabs */
+    .tabs-wrap {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .tabs {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 150px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: #444;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--yellow);
+      color: #080808;
+      border-color: var(--yellow);
+    }
+
+    /* Sections */
+    .tab-panel { display: none; padding-top: 20px; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      background: var(--yellow);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--yellow);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--yellow);
+      color: #080808;
+    }
+    .btn-primary:hover { background: var(--yellow-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--yellow); color: var(--yellow); }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+    }
+
+    /* Test Chips */
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .test-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .test-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+
+    .test-chip small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .test-chip.active {
+      background: var(--yellow-dim);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .test-chip.active small { color: #FFF3B0; }
+
+    /* KPI Boxes */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .kpi-box.highlight {
+      border-color: var(--yellow);
+      background: linear-gradient(180deg, rgba(255, 212, 0, 0.12), rgba(255, 212, 0, 0.03));
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 900;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--yellow);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .zone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      color: #080808;
+    }
+
+    .pace-val {
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Day Selector */
+    .days-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .day-toggle {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: var(--radius-sm);
+      padding: 10px 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .day-toggle.active-run {
+      background: var(--yellow);
+      color: #080808;
+      border-color: var(--yellow);
+    }
+
+    .day-toggle.active-str {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38BDF8;
+      border-color: #38BDF8;
+    }
+
+    /* Macrocycle Bar Chart */
+    .macro-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 150px;
+      padding: 14px 4px 4px;
+      overflow-x: auto;
+    }
+
+    .macro-col {
+      flex: 1;
+      min-width: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .macro-km {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .macro-bar {
+      width: 100%;
+      max-width: 32px;
+      border-radius: 6px 6px 2px 2px;
+      background: #333;
+      transition: all 0.2s;
+      min-height: 10px;
+    }
+
+    .macro-col.phase-base .macro-bar { background: #3B82F6; }
+    .macro-col.phase-build .macro-bar { background: #FFD400; }
+    .macro-col.phase-peak .macro-bar { background: #F97316; }
+    .macro-col.phase-taper .macro-bar { background: #22C55E; }
+    .macro-col.is-deload .macro-bar { opacity: 0.55; border: 1px dashed #FFF; }
+    .macro-col.selected .macro-bar { box-shadow: 0 0 0 2px #FFF; }
+
+    .macro-wk {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .macro-col.selected .macro-wk { color: var(--yellow); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Workout Day Cards */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .phase-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--yellow-dim);
+      color: var(--yellow);
+      border: 1px solid rgba(255, 212, 0, 0.35);
+    }
+
+    .day-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 74px 1.2fr 95px 1.3fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .day-card {
+        grid-template-columns: 1fr 1fr;
+      }
+      .day-card .day-name { grid-column: 1 / -1; }
+      .day-card .day-meta { grid-column: 1 / -1; }
+    }
+
+    .day-name {
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--yellow);
+      text-transform: uppercase;
+    }
+
+    .day-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-meta strong { color: var(--text); }
+
+    /* Summary Card */
+    .summary-banner {
+      background: linear-gradient(135deg, #161616 0%, #0D0D0D 100%);
+      border: 2px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-athlete {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .summary-goal {
+      color: var(--yellow);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--yellow);
+      color: #080808;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 11px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      transition: transform 0.25s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 28px;
+      padding: 0 16px;
+    }
+
+    /* Print / PDF */
+    @media print {
+      body { background: #FFF; color: #111; padding: 0; }
+      header, .tabs-wrap, .no-print, footer { display: none !important; }
+      .tab-panel { display: none !important; }
+      #tab-resumo { display: block !important; padding-top: 0; }
+      .card, .summary-banner, .kpi-box {
+        background: #FFF !important;
+        color: #111 !important;
+        border-color: #CCC !important;
+        box-shadow: none !important;
+      }
+      .summary-banner { border: 2px solid #111 !important; }
+      .kpi-value, .summary-goal, .brand-title span { color: #111 !important; }
+      .kpi-label, th, .day-meta { color: #555 !important; }
+      .pace-val, td, .summary-athlete { color: #111 !important; }
+    }
+
+    .wk{background:var(--surface-2);border-radius:10px;margin-bottom:6px;border-left:5px solid #444}
+    .wk summary,.ph summary,.sumdet summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px}
+    .wk summary{padding:8px 12px;list-style:none}
+    .wk summary::-webkit-details-marker{display:none}
+    .wk b{width:36px;color:var(--yellow)} .wk span{flex:1} .wk.off{opacity:.45}
+    .wk-body{padding:0 12px 12px;display:grid;grid-template-columns:2fr 1fr;gap:8px;font-size:.9rem}
+    .wk-body p{grid-column:1/-1}
+    .zbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}
+    .chart-t{font-weight:800;margin-top:18px}
+    .ph{border-bottom:1px solid var(--border)} .swk{padding:10px 0}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .chips i{font-style:normal;font-size:.82rem;background:var(--surface-2);border-left:4px solid;border-radius:6px;padding:3px 8px}
+    .macro-bars{overflow:visible;gap:3px} .macro-col{min-width:0}
+    header{padding-top:env(safe-area-inset-top)}
+    @media (max-width:640px){
+      body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+      .container{padding:0 10px} .card,.summary-banner{padding:14px}
+      input,select{font-size:16px}
+      .tabs-wrap{position:fixed;left:0;right:0;bottom:0;z-index:50;border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+      .tabs{gap:4px;padding:8px}
+      .tab-btn{min-width:0;padding:12px 2px;font-size:.78rem}
+      .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+      .days-row{gap:4px} th,td{padding:9px 5px}
+      .macro-km{font-size:.56rem} .macro-wk{font-size:.6rem}
+    }
+    @media print{.toast{display:none!important} .chips i,.wk{background:#FFF;color:#111}}
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">PLANO <span>CORRE</span></div>
+          <div class="brand-sub">Avaliação • Zonas • Periodização</div>
+        </div>
+      </div>
+      <div class="vdot-pill">
+        <span>VO₂máx</span>
+        <strong id="header-vdot">--</strong>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-wrap">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="avaliacao">Avaliação</button>
+      <button class="tab-btn" data-tab="config">Configurar</button>
+      <button class="tab-btn" data-tab="periodizacao">Semanas</button>
+      <button class="tab-btn" data-tab="resumo">Resumo</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ABA 1: AVALIAÇÃO & ZONAS -->
+    <section id="tab-avaliacao" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Teste de Desempenho (8 Protocolos)</h2>
+        </div>
+
+        <div class="test-grid" id="test-selector">
+          <button class="test-chip active" data-test="5k">5 km<small>Tempo</small></button>
+          <button class="test-chip" data-test="3k">3 km<small>Tempo</small></button>
+          <button class="test-chip" data-test="1k">1 km<small>Tempo</small></button>
+          <button class="test-chip" data-test="1m">1 Milha<small>1.609 m</small></button>
+          <button class="test-chip" data-test="cooper">Cooper 12'<small>Distância</small></button>
+          <button class="test-chip" data-test="t5">Teste 5'<small>Distância</small></button>
+          <button class="test-chip" data-test="t30">Teste 30'<small>Distância</small></button>
+          <button class="test-chip" data-test="custom">Personalizado<small>Dist. + Tempo</small></button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field" id="field-dist" style="display:none;">
+            <label for="input-dist">Distância (metros)</label>
+            <input type="number" id="input-dist" value="2800" min="400" max="50000" step="10" />
+          </div>
+
+          <div class="field" id="field-time">
+            <label for="input-time">Tempo (mm:ss ou hh:mm:ss)</label>
+            <input type="text" id="input-time" value="22:30" placeholder="ex: 22:30" />
+          </div>
+
+          <div class="field">
+            <label for="input-gender">Gênero (Classificação)</label>
+            <select id="input-gender">
+              <option value="M">Masculino</option>
+              <option value="F">Feminino</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box highlight">
+            <div class="kpi-label">VO₂máx / VDOT Estimado</div>
+            <div class="kpi-value" id="kpi-vdot">--</div>
+            <div class="kpi-sub">ml/kg/min</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Nível Atual</div>
+            <div class="kpi-value" id="kpi-level" style="font-size:1.3rem;">--</div>
+            <div class="kpi-sub" id="kpi-test-pace">Ritmo do teste: --</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Limiar (Z4)</div>
+            <div class="kpi-value" id="kpi-threshold">--</div>
+            <div class="kpi-sub">min/km estimado</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">5 Zonas de Intensidade</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Zona</th>
+                  <th>Objetivo</th>
+                  <th>Ritmo (/km)</th>
+                </tr>
+              </thead>
+              <tbody id="zones-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Previsão de Provas</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Distância</th>
+                  <th>Tempo Previsto</th>
+                  <th>Ritmo Médio</th>
+                </tr>
+              </thead>
+              <tbody id="predictions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: CONFIGURAR PLANO -->
+    <section id="tab-config" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Dados do Aluno &amp; Macrociclo</h2>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfg-name">Nome do Aluno</label>
+            <input type="text" id="cfg-name" value="Atleta Plano Corre" placeholder="Nome do aluno" />
+          </div>
+
+          <div class="field">
+            <label for="cfg-goal">Distância Alvo</label>
+            <select id="cfg-goal">
+              <option value="5">5 km</option>
+              <option value="10" selected>10 km</option>
+              <option value="21.1">21,1 km (Meia Maratona)</option>
+              <option value="42.2">42,2 km (Maratona)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cfg-weeks">Duração do Macrociclo</label>
+            <select id="cfg-weeks">
+              <option value="4">4 semanas</option>
+              <option value="6">6 semanas</option>
+              <option value="8">8 semanas</option>
+              <option value="10">10 semanas</option>
+              <option value="12" selected>12 semanas</option>
+              <option value="16">16 semanas</option>
+              <option value="20">20 semanas</option>
+              <option value="24">24 semanas</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cfg-start-vol">Volume Inicial Semanal (km)</label>
+            <input type="number" id="cfg-start-vol" value="25" min="8" max="140" step="1" />
+          </div>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <label>Dias de Corrida (clique para selecionar)</label>
+          <div class="days-row" id="run-days-selector"></div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <label>Dias de Força / Musculação</label>
+          <div class="days-row" id="str-days-selector"></div>
+        </div>
+
+        <div style="margin-top: 20px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-generate-plan">⚡ Gerar Periodização</button>
+          <button class="btn btn-secondary" id="btn-reset-defaults">Restaurar Padrão</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: PERIODIZAÇÃO -->
+    <section id="tab-periodizacao" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Evolução do Volume Semanal</h2>
+          <span style="font-size:0.78rem; color:var(--muted);">Clique em uma semana para editar</span>
+        </div>
+
+        <div class="macro-bars" id="macro-bars"></div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:#3B82F6;"></span> Base</span>
+          <span class="legend-item"><span class="dot" style="background:#FFD400;"></span> Construção</span>
+          <span class="legend-item"><span class="dot" style="background:#F97316;"></span> Específico</span>
+          <span class="legend-item"><span class="dot" style="background:#22C55E;"></span> Polimento</span>
+          <span class="legend-item"><span class="dot" style="background:#666; border:1px dashed #FFF;"></span> Descarga</span>
+        </div>
+        <div id="long-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="week-nav">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" id="btn-prev-week">◀</button>
+            <strong id="week-title" style="font-size:1.05rem;">Semana 1</strong>
+            <button class="btn btn-secondary btn-sm" id="btn-next-week">▶</button>
+            <span class="phase-tag" id="week-phase-tag">Base</span>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:0.86rem; color:var(--muted);">
+              Volume: <strong id="week-total-km" style="color:var(--yellow);">0 km</strong>
+            </span>
+            <button class="btn btn-primary btn-sm" id="btn-copy-whatsapp">📲 Copiar para WhatsApp</button>
+          </div>
+        </div>
+
+        <div id="week-zones"></div>
+        <div id="week-days-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RESUMO & EXPORTAR -->
+    <section id="tab-resumo" class="tab-panel">
+      <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+        <button class="btn btn-primary" id="btn-print-pdf">🖨️ Imprimir / Salvar PDF</button>
+        <button class="btn btn-secondary" id="btn-copy-summary">📋 Copiar Resumo Completo</button>
+      </div>
+
+      <div class="summary-banner">
+        <div class="summary-top">
+          <div>
+            <div style="font-size:0.75rem; font-weight:900; letter-spacing:0.08em; color:var(--yellow); text-transform:uppercase;">
+              PLANO CORRE • FICHA DO ATLETA
+            </div>
+            <div class="summary-athlete" id="sum-name">Atleta Plano Corre</div>
+            <div class="summary-goal" id="sum-goal">Objetivo: 10 km • 12 semanas</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="kpi-label">VO₂máx / VDOT</div>
+            <div style="font-size:2rem; font-weight:900; color:var(--yellow); line-height:1.1;" id="sum-vdot">--</div>
+            <div style="font-size:0.8rem; font-weight:700;" id="sum-level">--</div>
+          </div>
+        </div>
+
+        <details class="sumdet"><summary>Zonas e previsões de prova</summary>
+        <div class="grid-2">
+          <div>
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--yellow); margin-bottom:8px;">
+              Zonas de Treino
+            </h3>
+            <table>
+              <thead>
+                <tr><th>Zona</th><th>Descrição</th><th>Ritmo</th></tr>
+              </thead>
+              <tbody id="sum-zones"></tbody>
+            </table>
+          </div>
+
+          <div>
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--yellow); margin-bottom:8px;">
+              Previsão de Provas
+            </h3>
+            <table>
+              <thead>
+                <tr><th>Prova</th><th>Tempo</th><th>Pace</th></tr>
+              </thead>
+              <tbody id="sum-preds"></tbody>
+            </table>
+          </div>
+        </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Visão Geral dos Mesociclos</h2>
+        </div>
+        <div id="sum-weeks"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    PLANO CORRE — Ferramenta de avaliação e prescrição de corrida.
+  </footer>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script>
+    const DAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+    const WORKOUT_TYPES = {
+      descanso:     { label: "Descanso",              zone: null, isRun: false },
+      forca:        { label: "Força / Musculação",    zone: null, isRun: false },
+      regenerativo: { label: "Regenerativo (Z1)",     zone: 0,    isRun: true },
+      rodagem:      { label: "Rodagem Leve (Z2)",     zone: 1,    isRun: true },
+      tempo:        { label: "Tempo / Ritmo (Z3)",    zone: 2,    isRun: true },
+      limiar:       { label: "Limiar (Z4)",           zone: 3,    isRun: true },
+      intervalado:  { label: "Intervalado (Z5)",      zone: 4,    isRun: true },
+      longao:       { label: "Longão (Z2)",           zone: 1,    isRun: true },
+      prova:        { label: "Prova",                 zone: 3,    isRun: true }
+    };
+
+    const TESTS = {
+      "5k":     { mode: "time", dist: 5000, defaultTime: "22:30" },
+      "3k":     { mode: "time", dist: 3000, defaultTime: "12:50" },
+      "1k":     { mode: "time", dist: 1000, defaultTime: "03:55" },
+      "1m":     { mode: "time", dist: 1609, defaultTime: "06:35" },
+      "cooper": { mode: "dist", time: 12,   defaultDist: 2800 },
+      "t5":     { mode: "dist", time: 5,    defaultDist: 1250 },
+      "t30":    { mode: "dist", time: 30,   defaultDist: 6400 },
+      "custom": { mode: "both", defaultDist: 10000, defaultTime: "46:30" }
+    };
+
+    let state = {
+      test: "5k",
+      dist: 5000,
+      timeStr: "22:30",
+      gender: "M",
+      vdot: 43.5,
+      zones: [],
+      predictions: [],
+      athleteName: "Atleta Plano Corre",
+      goalKm: 10,
+      totalWeeks: 12,
+      startVol: 25,
+      runDays: [1, 3, 5, 6],
+      strDays: [0, 2],
+      selectedWeek: 0,
+      plan: []
+    };
+
+    function parseTimeToMinutes(str) {
+      const clean = String(str || "").trim();
+      if (!clean) return 0;
+      const parts = clean.split(":").map(Number);
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 1) return parts[0];
+      if (parts.length === 2) return parts[0] + parts[1] / 60;
+      if (parts.length === 3) return parts[0] * 60 + parts[1] + parts[2] / 60;
+      return 0;
+    }
+
+    function calcVDOT(distMeters, timeMinutes) {
+      if (distMeters <= 0 || timeMinutes <= 0) return 30;
+      const v = distMeters / timeMinutes;
+      const vo2 = -4.60 + 0.182258 * v + 0.000104 * v * v;
+      const pct = 0.8 + 0.1894393 * Math.exp(-0.012778 * timeMinutes) + 0.2989558 * Math.exp(-0.1932605 * timeMinutes);
+      return Math.max(20, Math.min(85, vo2 / pct));
+    }
+
+    function paceSecFromPct(vdot, pct) {
+      const targetVo2 = vdot * pct;
+      const a = 0.000104;
+      const b = 0.182258;
+      const c = -(4.60 + targetVo2);
+      const disc = b * b - 4 * a * c;
+      const v = (-b + Math.sqrt(Math.max(0, disc))) / (2 * a);
+      return 60000 / v;
+    }
+
+    function predictRaceMinutes(vdot, distMeters) {
+      let low = 1, high = 600;
+      for (let i = 0; i < 40; i++) {
+        const mid = (low + high) / 2;
+        if (calcVDOT(distMeters, mid) > vdot) low = mid;
+        else high = mid;
+      }
+      return (low + high) / 2;
+    }
+
+    function formatPace(secPerKm) {
+      if (!isFinite(secPerKm) || secPerKm <= 0) return "--:--";
+      let totalSec = Math.round(secPerKm);
+      const min = Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
+      return `${min}:${String(sec).padStart(2, "0")}`;
+    }
+
+    function formatClock(totalMinutes) {
+      let totalSec = Math.round(totalMinutes * 60);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return `${h}h${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function classifyVDOT(vdot, gender) {
+      const shift = gender === "F" ? -5 : 0;
+      if (vdot < 36 + shift) return "Iniciante";
+      if (vdot < 45 + shift) return "Intermediário";
+      if (vdot < 55 + shift) return "Avançado";
+      return "Elite";
+    }
+
+    function computeEvaluation() {
+      const tCfg = TESTS[state.test];
+      let d = state.dist;
+      let t = parseTimeToMinutes(state.timeStr);
+
+      if (tCfg.mode === "time") d = tCfg.dist;
+      if (tCfg.mode === "dist") t = tCfg.time;
+
+      if (d < 200 || t <= 0) return;
+
+      state.vdot = calcVDOT(d, t);
+
+      const zoneDefs = [
+        { code: "Z1", name: "Regenerativo", color: "var(--z1)", low: 0.59, high: 0.67 },
+        { code: "Z2", name: "Base / Rodagem", color: "var(--z2)", low: 0.67, high: 0.76 },
+        { code: "Z3", name: "Tempo / Ritmo", color: "var(--z3)", low: 0.76, high: 0.84 },
+        { code: "Z4", name: "Limiar", color: "var(--z4)", low: 0.84, high: 0.90 },
+        { code: "Z5", name: "VO₂máx / Tiros", color: "var(--z5)", low: 0.95, high: 1.00 }
+      ];
+
+      state.zones = zoneDefs.map(z => {
+        const slow = paceSecFromPct(state.vdot, z.low);
+        const fast = paceSecFromPct(state.vdot, z.high);
+        return {
+          ...z,
+          slowSec: slow,
+          fastSec: fast,
+          midSec: (slow + fast) / 2,
+          range: `${formatPace(fast)} – ${formatPace(slow)}`
+        };
+      });
+
+      const raceDists = [
+        { label: "5 km", m: 5000 },
+        { label: "10 km", m: 10000 },
+        { label: "15 km", m: 15000 },
+        { label: "21,1 km (Meia)", m: 21097.5 },
+        { label: "42,2 km (Maratona)", m: 42195 }
+      ];
+
+      state.predictions = raceDists.map(r => {
+        const mins = predictRaceMinutes(state.vdot, r.m);
+        const paceSec = (mins * 60) / (r.m / 1000);
+        return {
+          label: r.label,
+          time: formatClock(mins),
+          pace: `${formatPace(paceSec)} /km`
+        };
+      });
+
+      renderEvaluation(d, t);
+      renderWeekEditor();
+      renderSummary();
+      saveState();
+    }
+
+    function renderEvaluation(distM, timeMin) {
+      const vdotStr = state.vdot.toFixed(1);
+      const level = classifyVDOT(state.vdot, state.gender);
+      const testPace = formatPace((timeMin * 60) / (distM / 1000));
+
+      document.getElementById("header-vdot").textContent = vdotStr;
+      document.getElementById("kpi-vdot").textContent = vdotStr;
+      document.getElementById("kpi-level").textContent = level;
+      document.getElementById("kpi-test-pace").textContent = `Ritmo do teste: ${testPace} /km`;
+      document.getElementById("kpi-threshold").textContent = formatPace(state.zones[3].midSec);
+
+      document.getElementById("zones-tbody").innerHTML = state.zones.map(z => `
+        <tr>
+          <td><span class="zone-badge" style="background:${z.color};">${z.code}</span></td>
+          <td>${z.name}</td>
+          <td class="pace-val">${z.range} /km</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("predictions-tbody").innerHTML = state.predictions.map(p => `
+        <tr>
+          <td><strong>${p.label}</strong></td>
+          <td style="color:var(--yellow); font-weight:800;">${p.time}</td>
+          <td class="pace-val">${p.pace}</td>
+        </tr>
+      `).join("");
+    }
+
+    function generatePlan(silent = false) {
+      const weeks = Number(state.totalWeeks);
+      const goal = Number(state.goalKm);
+      const startVol = Math.max(8, Number(state.startVol));
+      const runDays = [...state.runDays].sort((a, b) => a - b);
+      const strDays = [...state.strDays];
+
+      if (runDays.length === 0) {
+        showToast("Selecione pelo menos 1 dia de corrida!");
+        return;
+      }
+
+      const taperWeeks = weeks >= 12 ? 2 : 1;
+      const peakFactor = goal >= 42 ? 1.85 : goal >= 21 ? 1.65 : goal >= 10 ? 1.45 : 1.3;
+      const peakVol = Math.round(startVol * peakFactor);
+      const buildEnd = weeks - taperWeeks;
+
+      const plan = [];
+
+      for (let w = 0; w < weeks; w++) {
+        const wkNum = w + 1;
+        let phase = "Base";
+        let phaseClass = "phase-base";
+        let isDeload = false;
+
+        if (w >= buildEnd) {
+          phase = "Polimento";
+          phaseClass = "phase-taper";
+        } else if (w >= Math.floor(buildEnd * 0.65)) {
+          phase = "Específico";
+          phaseClass = "phase-peak";
+        } else if (w >= Math.floor(buildEnd * 0.35)) {
+          phase = "Construção";
+          phaseClass = "phase-build";
+        }
+
+        let targetVol;
+        if (phase === "Polimento") {
+          const tIdx = w - buildEnd;
+          targetVol = Math.round(peakVol * (tIdx === 0 ? 0.72 : 0.52));
+        } else {
+          const progress = buildEnd > 1 ? w / (buildEnd - 1) : 1;
+          targetVol = Math.round(startVol + (peakVol - startVol) * progress);
+          if (wkNum % 4 === 0 && wkNum < buildEnd) {
+            isDeload = true;
+            targetVol = Math.round(targetVol * 0.78);
+          }
+        }
+
+        const days = DAYS.map((_, dIdx) => ({
+          type: strDays.includes(dIdx) && !runDays.includes(dIdx) ? "forca" : "descanso",
+          km: 0
+        }));
+
+        const n = runDays.length;
+        const weights = [];
+        const types = [];
+
+        if (n === 1) {
+          types.push("longao"); weights.push(1);
+        } else if (n === 2) {
+          types.push("tempo", "longao"); weights.push(0.42, 0.58);
+        } else if (n === 3) {
+          types.push(phase === "Base" ? "rodagem" : "intervalado", "limiar", "longao");
+          weights.push(0.28, 0.30, 0.42);
+        } else if (n === 4) {
+          types.push("rodagem", phase === "Base" ? "tempo" : "intervalado", "limiar", "longao");
+          weights.push(0.20, 0.22, 0.23, 0.35);
+        } else {
+          for (let i = 0; i < n; i++) {
+            if (i === n - 1) { types.push("longao"); weights.push(0.32); }
+            else if (i === 1) { types.push(phase === "Base" ? "tempo" : "intervalado"); weights.push(0.18); }
+            else if (i === n - 2) { types.push("regenerativo"); weights.push(0.12); }
+            else if (i === Math.floor(n / 2)) { types.push("limiar"); weights.push(0.20); }
+            else { types.push("rodagem"); weights.push(0.18); }
+          }
+        }
+
+        const wSum = weights.reduce((a, b) => a + b, 0);
+        runDays.forEach((dayIndex, idx) => {
+          const km = Math.max(2, Math.round((targetVol * (weights[idx] / wSum)) * 2) / 2);
+          days[dayIndex] = { type: types[idx], km };
+        });
+
+        if (w === weeks - 1) {
+          const last = runDays[n - 1];
+          runDays.slice(0, -1).forEach((i, x) => {
+            days[i].km = Math.max(3, Math.round(days[i].km) / 2);
+            if (x === n - 2) days[i].type = "rodagem";
+          });
+          days[last] = { type: "prova", km: goal };
+        }
+
+        plan.push({
+          week: wkNum,
+          phase,
+          phaseClass,
+          isDeload,
+          days
+        });
+      }
+
+      state.plan = plan;
+      state.selectedWeek = 0;
+      renderMacroBars();
+      renderWeekEditor();
+      renderSummary();
+      saveState();
+
+      if (!silent) {
+        showToast("Periodização gerada com sucesso!");
+        switchTab("periodizacao");
+      }
+    }
+
+    function getWeekVolume(wk) {
+      return wk.days.reduce((acc, d) => acc + (WORKOUT_TYPES[d.type]?.isRun ? Number(d.km || 0) : 0), 0);
+    }
+
+    function renderMacroBars() {
+      const container = document.getElementById("macro-bars");
+      if (!state.plan.length) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Configure o plano na aba 2 para gerar o macrociclo.</p>`;
+        return;
+      }
+
+      const vols = state.plan.map(getWeekVolume);
+      const maxVol = Math.max(...vols, 10);
+
+      container.innerHTML = state.plan.map((wk, idx) => {
+        const vol = vols[idx];
+        const h = Math.max(14, Math.round((vol / maxVol) * 105));
+        return `
+          <div class="macro-col ${wk.phaseClass} ${wk.isDeload ? "is-deload" : ""} ${idx === state.selectedWeek ? "selected" : ""}" data-week="${idx}">
+            <div class="macro-km">${vol.toFixed(0)}k</div>
+            <div class="macro-bar" style="height:${h}px;"></div>
+            <div class="macro-wk">S${wk.week}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".macro-col").forEach(el => {
+        el.addEventListener("click", () => {
+          state.selectedWeek = Number(el.dataset.week);
+          renderMacroBars();
+          renderWeekEditor();
+        });
+      });
+    }
+
+    const COLORS = ["var(--z1)","var(--z2)","var(--z3)","var(--z4)","var(--z5)"];
+    const r1 = x => Math.round(x * 10) / 10;
+
+    function split(d, weekKm) {
+      const cap = { tempo: 0.20, limiar: 0.10, intervalado: 0.08 }[d.type];
+      const km = Number(d.km || 0);
+      if (!cap) return { main: km, easy: 0 };
+      const main = r1(Math.max(0, Math.min(km - 3, weekKm * cap, d.type === "intervalado" ? 10 : km)));
+      return { main, easy: r1(km - main) };
+    }
+
+    function describe(d, weekKm) {
+      const meta = WORKOUT_TYPES[d.type];
+      if (d.type === "forca") return "Treino de força complementar";
+      if (!meta.isRun || !state.zones.length) return "Recuperação / mobilidade";
+      if (d.type === "prova") {
+        const idx = { 5: 0, 10: 1, 21.1: 3, 42.2: 4 }[state.goalKm];
+        const p = state.predictions[idx];
+        return p ? `Dia da prova. Previsão: ${p.time} (${p.pace})` : "Dia da prova";
+      }
+      const z = state.zones[meta.zone], e = state.zones[1];
+      const { main, easy } = split(d, weekKm);
+      const min = Math.round((main * z.midSec + easy * e.midSec) / 60);
+      if (!easy) return `${main} km a ${z.range}/km (~${min} min)`;
+      const half = r1(easy / 2);
+      return `Aquecimento ${half} km leve\nPrincipal ${main} km a ${z.range}/km\nDesaquecimento ${r1(easy - half)} km leve\nTotal ~${min} min`;
+    }
+
+    let openDay = -1;
+
+    function renderWeekEditor() {
+      const wk = state.plan[state.selectedWeek];
+      if (!wk) return;
+      const total = getWeekVolume(wk);
+      document.getElementById("week-title").textContent = `Semana ${wk.week} de ${state.plan.length}`;
+      document.getElementById("week-phase-tag").textContent = wk.isDeload ? `${wk.phase} • Descarga` : wk.phase;
+      document.getElementById("week-total-km").textContent = `${total.toFixed(1)} km`;
+
+      const zk = [0, 0, 0, 0, 0];
+      wk.days.forEach(d => {
+        const m = WORKOUT_TYPES[d.type];
+        if (!m.isRun) return;
+        const p = split(d, total);
+        zk[m.zone] += p.main; zk[1] += p.easy;
+      });
+      document.getElementById("week-zones").innerHTML =
+        `<div class="zbar">${zk.map((k, i) => `<div style="flex:${k};background:${COLORS[i]}"></div>`).join("")}</div>
+         <div class="legend" style="margin:0 0 12px">${zk.map((k, i) => k ? `<span class="legend-item"><span class="dot" style="background:${COLORS[i]}"></span>Z${i + 1} ${Math.round(k / total * 100)}%</span>` : "").join("")}</div>`;
+
+      const list = document.getElementById("week-days-list");
+      list.innerHTML = wk.days.map((d, i) => {
+        const m = WORKOUT_TYPES[d.type];
+        const opts = Object.entries(WORKOUT_TYPES).map(([k, v]) => `<option value="${k}" ${d.type === k ? "selected" : ""}>${v.label}</option>`).join("");
+        return `<details class="wk ${m.isRun || d.type === "forca" ? "" : "off"}" data-day="${i}" ${openDay === i ? "open" : ""} style="border-left-color:${m.isRun ? COLORS[m.zone] : "#444"}">
+          <summary><b>${DAYS[i]}</b><span>${m.label}</span><strong>${m.isRun ? d.km + " km" : ""}</strong></summary>
+          <div class="wk-body"><p style="white-space:pre-line">${describe(d, total)}</p>
+          <select>${opts}</select><input type="number" value="${d.km}" min="0" max="60" step="0.1" ${m.isRun ? "" : "disabled"} /></div></details>`;
+      }).join("");
+
+      const redraw = () => { renderMacroBars(); renderWeekEditor(); renderSummary(); saveState(); };
+      list.querySelectorAll("details").forEach(el => {
+        const i = Number(el.dataset.day);
+        el.querySelector("summary").addEventListener("click", () => { openDay = el.open ? -1 : i; });
+        el.querySelector("select").addEventListener("change", e => {
+          const d = wk.days[i];
+          d.type = e.target.value;
+          if (!WORKOUT_TYPES[d.type].isRun) d.km = 0;
+          else if (!d.km) d.km = 6;
+          openDay = i; redraw();
+        });
+        el.querySelector("input").addEventListener("change", e => {
+          wk.days[i].km = Math.max(0, Number(e.target.value || 0));
+          openDay = i; redraw();
+        });
+      });
+
+      const longs = state.plan.map(w => Math.max(0, ...w.days.filter(d => d.type === "longao").map(d => Number(d.km))));
+      const top = Math.max(...longs, 1);
+      document.getElementById("long-chart").innerHTML = `<div class="chart-t">Longão por semana (km)</div>
+        <div class="macro-bars">${longs.map((k, i) => `<div class="macro-col phase-base ${i === state.selectedWeek ? "selected" : ""}"><div class="macro-km">${k ? Math.round(k) : ""}</div><div class="macro-bar" style="height:${Math.round(k / top * 90)}px;background:var(--z2)"></div><div class="macro-wk">${i + 1}</div></div>`).join("")}</div>`;
+    }
+
+    function renderSummary() {
+      document.getElementById("sum-name").textContent = state.athleteName || "Atleta Plano Corre";
+      document.getElementById("sum-goal").textContent = `Objetivo: ${state.goalKm} km • ${state.totalWeeks} semanas`;
+      document.getElementById("sum-vdot").textContent = state.vdot.toFixed(1);
+      document.getElementById("sum-level").textContent = classifyVDOT(state.vdot, state.gender);
+
+      document.getElementById("sum-zones").innerHTML = state.zones.map(z => `
+        <tr>
+          <td><span class="zone-badge" style="background:${z.color};">${z.code}</span></td>
+          <td>${z.name}</td>
+          <td class="pace-val">${z.range}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("sum-preds").innerHTML = state.predictions.map(p => `
+        <tr>
+          <td><strong>${p.label}</strong></td>
+          <td style="color:var(--yellow); font-weight:800;">${p.time}</td>
+          <td class="pace-val">${p.pace}</td>
+        </tr>
+      `).join("");
+
+      const phases = [...new Set(state.plan.map(w => w.phase))];
+      document.getElementById("sum-weeks").innerHTML = phases.map((ph, n) => {
+        const wks = state.plan.filter(w => w.phase === ph);
+        return `<details class="ph" ${n === 0 ? "open" : ""}><summary><strong>${ph}</strong><span>S${wks[0].week} a S${wks[wks.length - 1].week}</span></summary>
+          ${wks.map(w => `<div class="swk"><strong>S${w.week}: ${getWeekVolume(w).toFixed(1)} km${w.isDeload ? " (descarga)" : ""}</strong>
+            <div class="chips">${w.days.map((d, i) => WORKOUT_TYPES[d.type].isRun ? `<i style="border-color:${COLORS[WORKOUT_TYPES[d.type].zone]}">${DAYS[i]} ${WORKOUT_TYPES[d.type].label.split(" ")[0]} ${d.km}</i>` : "").join("")}</div></div>`).join("")}
+        </details>`;
+      }).join("");
+    }
+
+    function copyWeekWhatsApp() {
+      const wk = state.plan[state.selectedWeek];
+      if (!wk) return;
+      const lines = [
+        `⚡ *PLANO CORRE — ${state.athleteName}*`,
+        `📅 *Semana ${wk.week}/${state.plan.length}* (${wk.phase}${wk.isDeload ? " - Descarga" : ""})`,
+        `📏 *Volume total:* ${getWeekVolume(wk).toFixed(1)} km`,
+        ``
+      ];
+
+      wk.days.forEach((d, idx) => {
+        const meta = WORKOUT_TYPES[d.type];
+        if (meta.isRun) {
+          lines.push(`🏃 *${DAYS[idx]}:* ${d.km} km, ${meta.label}\n${describe(d, getWeekVolume(wk))}`);
+        } else if (d.type === "forca") {
+          lines.push(`🏋️ *${DAYS[idx]}:* Força / Musculação`);
+        } else {
+          lines.push(`😴 *${DAYS[idx]}:* Descanso`);
+        }
+      });
+
+      copyText(lines.join("\n"), "Semana copiada para o WhatsApp!");
+    }
+
+    function copyFullSummary() {
+      const lines = [
+        `⚡ *PLANO CORRE — RESUMO DO ATLETA*`,
+        `👤 *Atleta:* ${state.athleteName}`,
+        `🎯 *Objetivo:* ${state.goalKm} km (${state.totalWeeks} semanas)`,
+        `📊 *VO₂máx / VDOT:* ${state.vdot.toFixed(1)} (${classifyVDOT(state.vdot, state.gender)})`,
+        ``,
+        `*ZONAS DE TREINO:*`,
+        ...state.zones.map(z => `• ${z.code} (${z.name}): ${z.range} /km`),
+        ``,
+        `*PREVISÃO DE PROVAS:*`,
+        ...state.predictions.map(p => `• ${p.label}: ${p.time} (${p.pace})`)
+      ];
+      copyText(lines.join("\n"), "Resumo completo copiado!");
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(msg);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+      window.scrollTo(0, 0);
+    }
+
+    function renderDaySelectors() {
+      const runWrap = document.getElementById("run-days-selector");
+      const strWrap = document.getElementById("str-days-selector");
+
+      runWrap.innerHTML = DAYS.map((d, i) => `
+        <button type="button" class="day-toggle ${state.runDays.includes(i) ? "active-run" : ""}" data-day="${i}">${d}</button>
+      `).join("");
+
+      strWrap.innerHTML = DAYS.map((d, i) => `
+        <button type="button" class="day-toggle ${state.strDays.includes(i) ? "active-str" : ""}" data-day="${i}">${d}</button>
+      `).join("");
+
+      runWrap.querySelectorAll(".day-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.day);
+          state.runDays = state.runDays.includes(i) ? state.runDays.filter(x => x !== i) : [...state.runDays, i];
+          renderDaySelectors();
+        });
+      });
+
+      strWrap.querySelectorAll(".day-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.day);
+          state.strDays = state.strDays.includes(i) ? state.strDays.filter(x => x !== i) : [...state.strDays, i];
+          renderDaySelectors();
+        });
+      });
+    }
+
+    function syncTestInputs() {
+      const cfg = TESTS[state.test];
+      document.getElementById("field-dist").style.display = (cfg.mode === "dist" || cfg.mode === "both") ? "flex" : "none";
+      document.getElementById("field-time").style.display = (cfg.mode === "time" || cfg.mode === "both") ? "flex" : "none";
+      document.querySelectorAll(".test-chip").forEach(c => c.classList.toggle("active", c.dataset.test === state.test));
+    }
+
+    function saveState() {
+      try { localStorage.setItem("plano_corre_v1", JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("plano_corre_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function init() {
+      loadState();
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll(".test-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.test = chip.dataset.test;
+          const cfg = TESTS[state.test];
+          if (cfg.defaultTime) {
+            state.timeStr = cfg.defaultTime;
+            document.getElementById("input-time").value = cfg.defaultTime;
+          }
+          if (cfg.defaultDist) {
+            state.dist = cfg.defaultDist;
+            document.getElementById("input-dist").value = cfg.defaultDist;
+          }
+          syncTestInputs();
+          computeEvaluation();
+        });
+      });
+
+      const inpTime = document.getElementById("input-time");
+      const inpDist = document.getElementById("input-dist");
+      const inpGender = document.getElementById("input-gender");
+
+      inpTime.value = state.timeStr;
+      inpDist.value = state.dist;
+      inpGender.value = state.gender;
+
+      inpTime.addEventListener("input", e => { state.timeStr = e.target.value; computeEvaluation(); });
+      inpDist.addEventListener("input", e => { state.dist = Number(e.target.value); computeEvaluation(); });
+      inpGender.addEventListener("change", e => { state.gender = e.target.value; computeEvaluation(); });
+
+      document.getElementById("cfg-name").value = state.athleteName;
+      document.getElementById("cfg-goal").value = String(state.goalKm);
+      document.getElementById("cfg-weeks").value = String(state.totalWeeks);
+      document.getElementById("cfg-start-vol").value = state.startVol;
+
+      document.getElementById("cfg-name").addEventListener("input", e => { state.athleteName = e.target.value; renderSummary(); saveState(); });
+      document.getElementById("cfg-goal").addEventListener("change", e => { state.goalKm = Number(e.target.value); });
+      document.getElementById("cfg-weeks").addEventListener("change", e => { state.totalWeeks = Number(e.target.value); });
+      document.getElementById("cfg-start-vol").addEventListener("input", e => { state.startVol = Number(e.target.value); });
+
+      document.getElementById("btn-generate-plan").addEventListener("click", () => generatePlan(false));
+      document.getElementById("btn-reset-defaults").addEventListener("click", () => {
+        localStorage.removeItem("plano_corre_v1");
+        location.reload();
+      });
+
+      document.getElementById("btn-prev-week").addEventListener("click", () => {
+        if (state.selectedWeek > 0) {
+          state.selectedWeek--;
+          renderMacroBars();
+          renderWeekEditor();
+        }
+      });
+      document.getElementById("btn-next-week").addEventListener("click", () => {
+        if (state.selectedWeek < state.plan.length - 1) {
+          state.selectedWeek++;
+          renderMacroBars();
+          renderWeekEditor();
+        }
+      });
+
+      document.getElementById("btn-copy-whatsapp").addEventListener("click", copyWeekWhatsApp);
+      document.getElementById("btn-copy-summary").addEventListener("click", copyFullSummary);
+      document.getElementById("btn-print-pdf").addEventListener("click", () => { document.querySelectorAll("#tab-resumo details").forEach(d => d.open = true); window.print(); });
+
+      syncTestInputs();
+      renderDaySelectors();
+      computeEvaluation();
+
+      if (!state.plan || !state.plan.length) {
+        generatePlan(true);
+      } else {
+        renderMacroBars();
+        renderWeekEditor();
+        renderSummary();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
