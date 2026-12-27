@@ -696,6 +696,24 @@
       .macro-km{font-size:.56rem} .macro-wk{font-size:.6rem}
     }
     @media print{.toast{display:none!important} .chips i,.wk{background:#FFF;color:#111}}
+
+    .toast{opacity:0;visibility:hidden}.toast.show{opacity:1;visibility:visible}
+    .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}
+    .strip button{background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--text);padding:8px 0;font:700 .72rem inherit}
+    .strip button.sel{border-color:var(--yellow);background:var(--yellow-dim)}
+    .strip em{display:block;font-style:normal;font-size:1rem;height:22px}
+    .hero{background:var(--surface);border-radius:22px;padding:20px;border-top:6px solid;margin-bottom:14px}
+    .hero h2{font-size:1.5rem;line-height:1.2}.hero .big{font-size:3.2rem;font-weight:900}
+    .hero p{white-space:pre-line;color:var(--muted);margin:8px 0 14px}
+    .hero .form-grid{grid-template-columns:1fr 1fr;margin-bottom:10px}
+    .hero .btn{width:100%;margin-top:8px;min-height:48px;border-radius:999px}
+    .prog{display:flex;align-items:center;gap:16px}
+    .ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+    .ring span{width:66px;height:66px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:900}
+    .pv{display:flex;gap:3px;align-items:flex-end;height:90px;margin-top:14px}
+    .pv div{flex:1;background:#333;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}
+    .pv i{width:100%;background:var(--yellow)}
+    @media(max-width:640px){.tab-btn{font-size:.72rem}}
   </style>
 </head>
 <body>
@@ -718,7 +736,8 @@
 
   <nav class="tabs-wrap">
     <div class="tabs">
-      <button class="tab-btn active" data-tab="avaliacao">Avaliação</button>
+      <button class="tab-btn active" data-tab="hoje">Hoje</button>
+      <button class="tab-btn" data-tab="avaliacao">Avaliação</button>
       <button class="tab-btn" data-tab="config">Configurar</button>
       <button class="tab-btn" data-tab="periodizacao">Semanas</button>
       <button class="tab-btn" data-tab="resumo">Resumo</button>
@@ -728,7 +747,12 @@
   <main class="container">
 
     <!-- ABA 1: AVALIAÇÃO & ZONAS -->
-    <section id="tab-avaliacao" class="tab-panel active">
+    <section id="tab-hoje" class="tab-panel active">
+      <div id="today"></div>
+      <div class="card"><label for="start-date">Início do plano (semana 1)</label><input type="date" id="start-date" /></div>
+    </section>
+
+    <section id="tab-avaliacao" class="tab-panel">
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">Teste de Desempenho (8 Protocolos)</h2>
@@ -1033,7 +1057,9 @@
       runDays: [1, 3, 5, 6],
       strDays: [0, 2],
       selectedWeek: 0,
-      plan: []
+      plan: [],
+      startDate: "",
+      log: {}
     };
 
     function parseTimeToMinutes(str) {
@@ -1286,6 +1312,8 @@
         });
       }
 
+      if (!silent && Object.keys(state.log).length && !confirm("Gerar um novo plano apaga os treinos registrados. Continuar?")) return;
+      if (!silent) { state.log = {}; hPos = null; }
       state.plan = plan;
       state.selectedWeek = 0;
       renderMacroBars();
@@ -1388,7 +1416,7 @@
         const m = WORKOUT_TYPES[d.type];
         const opts = Object.entries(WORKOUT_TYPES).map(([k, v]) => `<option value="${k}" ${d.type === k ? "selected" : ""}>${v.label}</option>`).join("");
         return `<details class="wk ${m.isRun || d.type === "forca" ? "" : "off"}" data-day="${i}" ${openDay === i ? "open" : ""} style="border-left-color:${m.isRun ? COLORS[m.zone] : "#444"}">
-          <summary><b>${DAYS[i]}</b><span>${m.label}</span><strong>${m.isRun ? d.km + " km" : ""}</strong></summary>
+          <summary><b>${state.log[`${state.selectedWeek}-${i}`] ? "✓" : DAYS[i]}</b><span>${m.label}</span><strong>${m.isRun ? d.km + " km" : ""}</strong></summary>
           <div class="wk-body"><p style="white-space:pre-line">${describe(d, total)}</p>
           <select>${opts}</select><input type="number" value="${d.km}" min="0" max="60" step="0.1" ${m.isRun ? "" : "disabled"} /></div></details>`;
       }).join("");
@@ -1414,6 +1442,75 @@
       const top = Math.max(...longs, 1);
       document.getElementById("long-chart").innerHTML = `<div class="chart-t">Longão por semana (km)</div>
         <div class="macro-bars">${longs.map((k, i) => `<div class="macro-col phase-base ${i === state.selectedWeek ? "selected" : ""}"><div class="macro-km">${k ? Math.round(k) : ""}</div><div class="macro-bar" style="height:${Math.round(k / top * 90)}px;background:var(--z2)"></div><div class="macro-wk">${i + 1}</div></div>`).join("")}</div>`;
+    }
+
+    let hPos = null;
+    const dateOf = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+    const monday = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const doneKm = w => Object.entries(state.log).filter(([k]) => Number(k.split("-")[0]) === w).reduce((a, [, v]) => a + v.km, 0);
+
+    function renderToday() {
+      if (!state.plan.length) return;
+      if (!state.startDate) state.startDate = iso(monday(new Date()));
+      const start = dateOf(state.startDate), now = new Date();
+      const diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
+      if (hPos === null) hPos = Math.max(0, Math.min(state.plan.length * 7 - 1, diff));
+      const w = Math.floor(hPos / 7), i = hPos % 7, wk = state.plan[w], d = wk.days[i];
+      const m = WORKOUT_TYPES[d.type], key = `${w}-${i}`, log = state.log[key];
+      const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + hPos);
+      const total = getWeekVolume(wk), done = doneKm(w), pct = total ? Math.min(100, Math.round(done / total * 100)) : 0;
+      const runs = wk.days.filter(x => WORKOUT_TYPES[x.type].isRun).length;
+      const count = wk.days.filter((x, j) => WORKOUT_TYPES[x.type].isRun && state.log[`${w}-${j}`]).length;
+      const canLog = m.isRun || d.type === "forca";
+      const max = Math.max(...state.plan.map(getWeekVolume), 1);
+      const el = document.getElementById("today");
+
+      el.innerHTML = `
+        <div class="week-nav" style="margin:0"><button class="btn btn-secondary btn-sm" data-go="-7" aria-label="Semana anterior">◀</button>
+          <strong>Semana ${w + 1} de ${state.plan.length} · ${wk.phase}</strong>
+          <button class="btn btn-secondary btn-sm" data-go="7" aria-label="Próxima semana">▶</button></div>
+        <div class="strip">${wk.days.map((x, j) => `<button data-day="${j}" class="${j === i ? "sel" : ""}">${DAYS[j]}<em style="color:${WORKOUT_TYPES[x.type].isRun ? COLORS[WORKOUT_TYPES[x.type].zone] : "#666"}">${state.log[`${w}-${j}`] ? "✓" : x.type === "descanso" ? "·" : "●"}</em></button>`).join("")}</div>
+        <div class="hero" style="border-color:${m.isRun ? COLORS[m.zone] : "#555"}">
+          <small>${date.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}${hPos === diff ? " (hoje)" : ""}</small>
+          <h2>${m.label}</h2>
+          ${m.isRun ? `<div class="big">${d.km}<small> km</small></div>` : ""}
+          <p>${describe(d, total)}</p>
+          ${canLog ? `
+            <div class="form-grid">
+              ${m.isRun ? `<div class="field"><label>Km feitos</label><input id="l-km" type="number" inputmode="decimal" step="0.1" min="0" value="${log ? log.km : d.km}"></div>` : ""}
+              <div class="field"><label>Tempo (mm:ss)</label><input id="l-time" value="${esc(log?.time)}" placeholder="opcional"></div>
+              <div class="field"><label>Esforço (1 a 10)</label><select id="l-rpe">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option ${n === (log?.rpe || 5) ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+              <div class="field"><label>Como foi?</label><input id="l-note" value="${esc(log?.note)}" placeholder="sono, dor, clima"></div>
+            </div>
+            <button class="btn btn-primary" id="l-save">${log ? "Atualizar registro" : "Concluir treino"}</button>
+            ${log ? `<button class="btn btn-secondary" id="l-send">Enviar ao treinador</button><button class="btn btn-secondary" id="l-del">Desfazer</button>` : ""}` : ""}
+        </div>
+        <div class="card"><div class="prog">
+          <div class="ring" style="background:conic-gradient(var(--yellow) ${pct}%,#333 0)"><span>${pct}%</span></div>
+          <div><strong>${done.toFixed(1)} de ${total.toFixed(1)} km</strong><br>${count} de ${runs} corridas na semana</div></div>
+          <div class="pv">${state.plan.map((x, n) => `<div style="height:${getWeekVolume(x) / max * 100}%"><i style="height:${Math.min(100, doneKm(n) / (getWeekVolume(x) || 1) * 100)}%"></i></div>`).join("")}</div>
+          <small>Cinza: planejado. Amarelo: feito.</small></div>`;
+
+      const go = n => { hPos = Math.max(0, Math.min(state.plan.length * 7 - 1, n)); renderToday(); };
+      el.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(hPos + Number(b.dataset.go)));
+      el.querySelectorAll("[data-day]").forEach(b => b.onclick = () => go(w * 7 + Number(b.dataset.day)));
+      const val = id => document.getElementById(id)?.value || "";
+      const after = msg => { saveState(); renderToday(); renderWeekEditor(); showToast(msg); };
+      const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
+      on("l-save", () => {
+        state.log[key] = { km: m.isRun ? Math.max(0, Number(val("l-km"))) : 0, time: val("l-time"), rpe: Number(val("l-rpe")), note: val("l-note") };
+        const easy = ["rodagem", "regenerativo", "longao"].includes(d.type);
+        after(easy && state.log[key].rpe >= 8 ? "Salvo. Esforço alto para treino leve" : "Treino registrado!");
+      });
+      on("l-del", () => { delete state.log[key]; after("Registro apagado"); });
+      on("l-send", () => {
+        const mins = parseTimeToMinutes(log.time);
+        const txt = [`*${state.athleteName}*, ${date.toLocaleDateString("pt-BR")}`, `${m.label}${m.isRun ? `: ${log.km} de ${d.km} km` : ""}`,
+          log.time ? `Tempo: ${log.time}${mins && log.km ? ` (${formatPace(mins * 60 / log.km)}/km)` : ""}` : "", `Esforço: ${log.rpe}/10`, log.note].filter(Boolean).join("\n");
+        window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+      });
     }
 
     function renderSummary() {
@@ -1510,6 +1607,7 @@
     }
 
     function switchTab(tabId) {
+      if (tabId === "hoje") renderToday();
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
       window.scrollTo(0, 0);
@@ -1636,6 +1734,12 @@
       document.getElementById("btn-copy-summary").addEventListener("click", copyFullSummary);
       document.getElementById("btn-print-pdf").addEventListener("click", () => { document.querySelectorAll("#tab-resumo details").forEach(d => d.open = true); window.print(); });
 
+      const sd = document.getElementById("start-date");
+      sd.addEventListener("change", () => {
+        if (!sd.value) return;
+        state.startDate = iso(monday(dateOf(sd.value))); sd.value = state.startDate; hPos = null; saveState(); renderToday();
+      });
+
       syncTestInputs();
       renderDaySelectors();
       computeEvaluation();
@@ -1650,6 +1754,9 @@
     }
 
     init();
+    renderToday();
+    document.getElementById("start-date").value = state.startDate;
+    saveState();
   </script>
 </body>
 </html>
