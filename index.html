@@ -96,7 +96,7 @@
       line-height: 1.1;
     }
 
-    .brand-title span { color: var(--yellow); }
+    .brand-title span { color: var(--text); }
 
     .brand-sub {
       font-size: 0.72rem;
@@ -118,7 +118,7 @@
     }
 
     .vdot-pill strong {
-      color: var(--yellow);
+      color: var(--text);
       font-size: 0.95rem;
     }
 
@@ -288,7 +288,7 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-secondary:hover { border-color: var(--yellow); color: var(--yellow); }
+    .btn-secondary:hover { border-color: var(--yellow); color: var(--text); }
 
     .btn-sm {
       padding: 7px 12px;
@@ -331,7 +331,7 @@
     .test-chip.active {
       background: var(--yellow-dim);
       border-color: var(--yellow);
-      color: var(--yellow);
+      color: var(--text);
     }
 
     .test-chip.active small { color: #FFF3B0; }
@@ -374,7 +374,7 @@
       font-weight: 900;
       margin-top: 4px;
       font-variant-numeric: tabular-nums;
-      color: var(--yellow);
+      color: var(--text);
     }
 
     .kpi-sub {
@@ -510,7 +510,7 @@
       font-weight: 800;
       color: var(--muted);
     }
-    .macro-col.selected .macro-wk { color: var(--yellow); }
+    .macro-col.selected .macro-wk { color: var(--text); }
 
     .legend {
       display: flex;
@@ -552,7 +552,7 @@
       font-weight: 800;
       text-transform: uppercase;
       background: var(--yellow-dim);
-      color: var(--yellow);
+      color: var(--text);
       border: 1px solid rgba(255, 212, 0, 0.35);
     }
 
@@ -579,7 +579,7 @@
     .day-name {
       font-weight: 900;
       font-size: 0.9rem;
-      color: var(--yellow);
+      color: var(--text);
       text-transform: uppercase;
     }
 
@@ -618,7 +618,7 @@
     }
 
     .summary-goal {
-      color: var(--yellow);
+      color: var(--text);
       font-weight: 700;
       font-size: 0.9rem;
       margin-top: 2px;
@@ -674,7 +674,7 @@
     .wk summary,.ph summary,.sumdet summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px}
     .wk summary{padding:8px 12px;list-style:none}
     .wk summary::-webkit-details-marker{display:none}
-    .wk b{width:36px;color:var(--yellow)} .wk span{flex:1} .wk.off{opacity:.45}
+    .wk b{width:36px;color: var(--text)} .wk span{flex:1} .wk.off{opacity:.45}
     .wk-body{padding:0 12px 12px;display:grid;grid-template-columns:2fr 1fr;gap:8px;font-size:.9rem}
     .wk-body p{grid-column:1/-1}
     .zbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}
@@ -698,10 +698,11 @@
     @media not all{.toast{display:none!important} .chips i,.wk{background:#FFF;color:#111}}
 
     :root{color-scheme:light;--bg:#FFF;--surface:#FFF;--surface-2:#F4F4F5;--surface-3:#E9E9EC;--border:#E4E4E7;--text:#18181B;--muted:#63636B;
-      --yellow:#A16207;--yellow-hover:#854D0E;--yellow-dim:rgba(161,98,7,.1);--z1:#0284C7;--z2:#16A34A;--z3:#CA8A04;--z4:#EA580C;--z5:#DC2626}
+      --yellow:#FFD400;--yellow-hover:#E6BF00;--yellow-dim:rgba(255,212,0,.18);--z1:#0284C7;--z2:#16A34A;--z3:#CA8A04;--z4:#EA580C;--z5:#DC2626}
     body,header,.tabs-wrap{background:#FFF;color:var(--text)}
     input,select{background:#FFF;color:var(--text)}
-    .btn-primary,.tab-btn.active{color:#FFF}
+    .btn-primary,.tab-btn.active,.toast{color:#111}
+    .summary-banner{background:#FFF;border:2px solid var(--yellow);color:var(--text)}
     .toast{opacity:0;visibility:hidden}.toast.show{opacity:1;visibility:visible}
     #print{display:none}
     @page{margin:12mm}
@@ -715,6 +716,8 @@
       #print td{border-bottom:1px solid #DDD;padding:3px 6px;text-align:left;vertical-align:top;color:#111}
       #print td:first-child{width:11%;font-weight:700} #print td:nth-child(2){width:24%} #print td:nth-child(3){width:11%;white-space:nowrap}
     }
+    .wk b{width:78px;font-size:.85rem}
+    textarea{width:100%;background:#FFF;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font:16px inherit}
   </style>
 </head>
 <body>
@@ -933,7 +936,7 @@
 
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span style="font-size:0.86rem; color:var(--muted);">
-              Volume: <strong id="week-total-km" style="color:var(--yellow);">0 km</strong>
+              Volume: <strong id="week-total-km" style="color: var(--text);">0 km</strong>
             </span>
             <button class="btn btn-primary btn-sm" id="btn-copy-whatsapp">📲 Copiar para WhatsApp</button>
           </div>
@@ -941,6 +944,8 @@
 
         <div id="week-zones"></div>
         <div id="week-days-list"></div>
+        <div class="field"><label for="wk-note">Observações da semana</label><textarea id="wk-note" rows="3"></textarea></div>
+        <div id="wk-warn"></div>
       </div>
     </section>
 
@@ -954,7 +959,7 @@
       <div class="summary-banner">
         <div class="summary-top">
           <div>
-            <div style="font-size:0.75rem; font-weight:900; letter-spacing:0.08em; color:var(--yellow); text-transform:uppercase;">
+            <div style="font-size:0.75rem; font-weight:900; letter-spacing:0.08em; color: var(--text); text-transform:uppercase;">
               PLANO CORRE • FICHA DO ATLETA
             </div>
             <div class="summary-athlete" id="sum-name">Atleta Plano Corre</div>
@@ -962,7 +967,7 @@
           </div>
           <div style="text-align:right;">
             <div class="kpi-label">VO₂máx / VDOT</div>
-            <div style="font-size:2rem; font-weight:900; color:var(--yellow); line-height:1.1;" id="sum-vdot">--</div>
+            <div style="font-size:2rem; font-weight:900; color: var(--text); line-height:1.1;" id="sum-vdot">--</div>
             <div style="font-size:0.8rem; font-weight:700;" id="sum-level">--</div>
           </div>
         </div>
@@ -970,7 +975,7 @@
         <details class="sumdet"><summary>Zonas e previsões de prova</summary>
         <div class="grid-2">
           <div>
-            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--yellow); margin-bottom:8px;">
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color: var(--text); margin-bottom:8px;">
               Zonas de Treino
             </h3>
             <table>
@@ -982,7 +987,7 @@
           </div>
 
           <div>
-            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--yellow); margin-bottom:8px;">
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color: var(--text); margin-bottom:8px;">
               Previsão de Provas
             </h3>
             <table>
@@ -1197,7 +1202,7 @@
       document.getElementById("predictions-tbody").innerHTML = state.predictions.map(p => `
         <tr>
           <td><strong>${p.label}</strong></td>
-          <td style="color:var(--yellow); font-weight:800;">${p.time}</td>
+          <td style="color: var(--text); font-weight:800;">${p.time}</td>
           <td class="pace-val">${p.pace}</td>
         </tr>
       `).join("");
@@ -1215,24 +1220,92 @@
       if (d.type === "forca") return "Musculação";
       if (!m.isRun) return "";
       if (d.type === "prova") return describe(d, total).replace("Dia da prova. ", "");
-      const z = state.zones[m.zone], { main, easy } = split(d, total);
+      const z = state.zones[m.zone], { main, easy, set } = split(d, total);
       if (!easy) return `Ritmo ${z.range}/km`;
       const h = r1(easy / 2);
-      return `${h} km leve + ${main} km a ${z.range}/km + ${r1(easy - h)} km leve`;
+      return `${h} km leve + ${set} a ${z.range}/km + ${r1(easy - h)} km leve`;
     }
     const nameOf = d => WORKOUT_TYPES[d.type].label.replace(/ \(.*\)/, "");
 
     function buildPrint() {
       document.getElementById("print").innerHTML = `
-        <h1>${String(state.athleteName).replace(/</g, "&lt;")}</h1>
+        <h1>${esc(state.athleteName)}</h1>
+        <div><strong>${esc([state.coach, state.handle].filter(Boolean).join(" · "))}</strong></div>
         <div>${state.goalKm} km em ${state.plan.length} semanas · VDOT ${state.vdot.toFixed(1)}</div>
         <section><h2>Zonas de ritmo (por km)</h2><table>${state.zones.map((z, i) => `<tr><td>Z${i + 1}</td><td colspan="3">${z.range}</td></tr>`).join("")}</table></section>
         ${state.plan.map(w => { const t = getWeekVolume(w); return `<section><h2>Semana ${w.week} · ${w.phase}${w.isDeload ? " (descarga)" : ""} · ${t.toFixed(1)} km</h2><table>
-          ${w.days.map((d, i) => d.type === "descanso" ? "" : `<tr><td>${DAYS[i]}</td><td>${nameOf(d)}</td><td>${d.km ? d.km + " km" : ""}</td><td>${short(d, t)}</td></tr>`).join("")}</table></section>`; }).join("")}`;
+          ${(state.notes || {})[w.week] ? `<tr><td>Obs.</td><td colspan="3">${esc(state.notes[w.week])}</td></tr>` : ""}${w.days.map((d, i) => d.type === "descanso" ? "" : `<tr><td>${dl(w.week - 1, i)}</td><td>${nameOf(d)}</td><td>${d.km ? d.km + " km" : ""}</td><td>${short(d, t)}</td></tr>`).join("")}</table></section>`; }).join("")}`;
     }
     window.addEventListener("beforeprint", buildPrint);
 
+    const dateD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+    const monday = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+    const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const daysFrom = s => Math.round((dateD(s) - dateD(state.startDate)) / 864e5);
+    function dl(w, i) {
+      if (!state.startDate) return DAYS[i];
+      const d = dateD(state.startDate); d.setDate(d.getDate() + w * 7 + i);
+      return `${DAYS[i]} ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    function review(n) {
+      const w = state.plan[n], t = getWeekVolume(w), out = [];
+      const race = x => x.days.some(d => d.type === "prova");
+      const before = state.plan.slice(Math.max(0, n - 3), n).filter(x => !race(x)).map(getWeekVolume);
+      const ref = Math.max(0, ...before);
+      if (ref && !race(w) && t > ref * 1.12) out.push(`Volume ${Math.round((t / ref - 1) * 100)}% acima das semanas anteriores`);
+      const runs = w.days.filter(d => WORKOUT_TYPES[d.type].isRun && d.type !== "prova");
+      const long = Math.max(0, ...runs.filter(d => d.type === "longao").map(d => d.km));
+      if (long > t * 0.35) out.push(`Longão é ${Math.round(long / t * 100)}% do volume`);
+      if (runs.length && runs.reduce((a, d) => a + d.km, 0) / runs.length > 16) out.push("Treinos muito longos: considere mais um dia");
+      return out;
+    }
+
+    function applyRaces(plan) {
+      const all = plan.flatMap(w => w.days);
+      const run = d => WORKOUT_TYPES[d.type].isRun && d.type !== "prova";
+      const half = x => Math.round(x * 2) / 2;
+      const ease = (d, max) => { if (d && run(d)) { d.type = "regenerativo"; d.km = Math.min(d.km, max); } };
+      if (state.raceDate) {
+        const t = daysFrom(state.raceDate), last = plan[plan.length - 1].days;
+        last.forEach(d => { if (d.type === "prova") { d.type = "descanso"; d.km = 0; } });
+        Object.assign(all[t], { type: "prova", km: Number(state.goalKm) });
+        for (let k = t + 1; k < all.length; k++) Object.assign(all[k], { type: "descanso", km: 0 });
+        ease(all[t - 1], 5);
+      }
+      (state.races || []).forEach(r => {
+        if (!r.date) return;
+        const t = daysFrom(r.date);
+        if (t < 0 || t >= all.length || all[t].type === "prova") return;
+        const wk = plan[Math.floor(t / 7)];
+        Object.assign(all[t], { type: "prova", km: Number(r.km) });
+        const f = { A: 0.6, B: 0.75, C: 1 }[r.pri];
+        wk.days.forEach(d => {
+          if (!run(d)) return;
+          if (d.type === "longao") {
+            if (r.pri === "C") { d.type = "descanso"; d.km = 0; return; }
+            d.type = "rodagem";
+          }
+          d.km = half(d.km * f);
+        });
+        const prev = plan[Math.floor(t / 7) - 1];
+        if (r.pri === "A" && prev) prev.days.forEach(d => { if (run(d)) d.km = half(d.km * 0.8); });
+        ease(all[t - 1], 6);
+        const rec = r.km >= 42 ? 7 : r.km >= 21 ? 4 : r.km >= 10 ? 2 : 1;
+        for (let k = 1; k <= rec; k++) ease(all[t + k], 8);
+        wk.phase = wk.phase.split(" + ")[0] + " + Prova " + r.pri;
+      });
+    }
+
     function generatePlan(silent = false) {
+      if (!state.startDate) state.startDate = isoD(monday(new Date(Date.now() + 6 * 864e5)));
+      if (state.raceDate) {
+        const n = Math.floor(daysFrom(state.raceDate) / 7) + 1;
+        if (n < 4 || n > 40) { showToast("A prova alvo deve ficar entre 4 e 40 semanas do início"); return; }
+        state.totalWeeks = n;
+      }
       const weeks = Number(state.totalWeeks);
       const goal = Number(state.goalKm);
       const startVol = Math.max(8, Number(state.startVol));
@@ -1344,6 +1417,7 @@
         });
       }
 
+      applyRaces(plan);
       state.plan = plan;
       state.selectedWeek = 0;
       renderMacroBars();
@@ -1399,8 +1473,18 @@
       const cap = { tempo: 0.20, limiar: 0.10, intervalado: 0.08 }[d.type];
       const km = Number(d.km || 0);
       if (!cap) return { main: km, easy: 0 };
-      const main = r1(Math.max(0, Math.min(km - 3, weekKm * cap, d.type === "intervalado" ? 10 : km)));
-      return { main, easy: r1(km - main) };
+      let main = r1(Math.max(0, Math.min(km - 3, weekKm * cap, d.type === "intervalado" ? 10 : km)));
+      const w = Math.max(0, state.plan.findIndex(x => x.days.includes(d)));
+      let set = "";
+      if (d.type === "intervalado" && main >= 1.2) {
+        const [len, rest] = [[400, "1 min"], [800, "2 min"], [1000, "2 min"], [1200, "3 min"]][w % 4];
+        const n = Math.max(2, Math.floor(main * 1000 / len));
+        main = n * len / 1000; set = `${n} × ${len} m (trote ${rest})`;
+      } else if (d.type === "limiar" && main >= 3.2 && w % 2 === 0) {
+        const len = main >= 6 ? 2000 : 1600, n = Math.floor(main * 1000 / len);
+        main = n * len / 1000; set = `${n} × ${len} m (trote 1 min)`;
+      } else set = `${main} km contínuos`;
+      return { main, easy: r1(km - main), set };
     }
 
     function describe(d, weekKm) {
@@ -1408,16 +1492,16 @@
       if (d.type === "forca") return "Treino de força complementar";
       if (!meta.isRun || !state.zones.length) return "Recuperação / mobilidade";
       if (d.type === "prova") {
-        const idx = { 5: 0, 10: 1, 21.1: 3, 42.2: 4 }[state.goalKm];
+        const idx = { 5: 0, 10: 1, 15: 2, 21.1: 3, 42.2: 4 }[d.km];
         const p = state.predictions[idx];
         return p ? `Dia da prova. Previsão: ${p.time} (${p.pace})` : "Dia da prova";
       }
       const z = state.zones[meta.zone], e = state.zones[1];
-      const { main, easy } = split(d, weekKm);
+      const { main, easy, set } = split(d, weekKm);
       const min = Math.round((main * z.midSec + easy * e.midSec) / 60);
       if (!easy) return `${main} km a ${z.range}/km (~${min} min)`;
       const half = r1(easy / 2);
-      return `Aquecimento ${half} km leve\nPrincipal ${main} km a ${z.range}/km\nDesaquecimento ${r1(easy - half)} km leve\nTotal ~${min} min`;
+      return `Aquecimento ${half} km leve\nPrincipal: ${set} a ${z.range}/km\nDesaquecimento ${r1(easy - half)} km leve\nTotal ~${min} min`;
     }
 
     let openDay = -1;
@@ -1446,7 +1530,7 @@
         const m = WORKOUT_TYPES[d.type];
         const opts = Object.entries(WORKOUT_TYPES).map(([k, v]) => `<option value="${k}" ${d.type === k ? "selected" : ""}>${v.label}</option>`).join("");
         return `<details class="wk ${m.isRun || d.type === "forca" ? "" : "off"}" data-day="${i}" ${openDay === i ? "open" : ""} style="border-left-color:${m.isRun ? COLORS[m.zone] : "#444"}">
-          <summary><b>${DAYS[i]}</b><span>${m.label}</span><strong>${m.isRun ? d.km + " km" : ""}</strong></summary>
+          <summary><b>${dl(state.selectedWeek, i)}</b><span>${m.label}</span><strong>${m.isRun ? d.km + " km" : ""}</strong></summary>
           <div class="wk-body"><p style="white-space:pre-line">${describe(d, total)}</p>
           <select>${opts}</select><input type="number" value="${d.km}" min="0" max="60" step="0.1" ${m.isRun ? "" : "disabled"} /></div></details>`;
       }).join("");
@@ -1491,7 +1575,7 @@
       document.getElementById("sum-preds").innerHTML = state.predictions.map(p => `
         <tr>
           <td><strong>${p.label}</strong></td>
-          <td style="color:var(--yellow); font-weight:800;">${p.time}</td>
+          <td style="color: var(--text); font-weight:800;">${p.time}</td>
           <td class="pace-val">${p.pace}</td>
         </tr>
       `).join("");
@@ -1513,10 +1597,14 @@
       const lines = [`*${state.athleteName}*`, `*Semana ${wk.week} de ${state.plan.length}* · ${wk.phase}${wk.isDeload ? " (descarga)" : ""}`, `Volume: ${t.toFixed(1)} km`];
       wk.days.forEach((d, i) => {
         if (d.type === "descanso") return;
-        lines.push("", `*${DAYS[i]} · ${nameOf(d)}${d.km ? ` · ${d.km} km` : ""}*`);
+        lines.push("", `*${dl(wk.week - 1, i)} · ${nameOf(d)}${d.km ? ` · ${d.km} km` : ""}*`);
         if (d.type !== "forca") lines.push(short(d, t));
       });
       lines.push("", "_Demais dias: descanso._");
+      const note = (state.notes || {})[wk.week];
+      if (note) lines.push("", `Obs.: ${note}`);
+      const sign = [state.coach, state.handle].filter(Boolean).join(" · ");
+      if (sign) lines.push("", sign);
 
       copyText(lines.join("\n"), "Semana copiada para o WhatsApp!");
     }
@@ -1718,6 +1806,89 @@
       document.addEventListener("click", info);
       document.addEventListener("change", info);
       info();
+    })();
+    (() => {
+      state.races = state.races || [];
+      const weeksEl = document.getElementById("cfg-weeks");
+      (weeksEl.closest(".field") || weeksEl.parentElement).insertAdjacentHTML("afterend", `
+        <div class="field"><label for="cfg-start">Início do plano</label><input type="date" id="cfg-start"></div>
+        <div class="field"><label for="cfg-race">Data da prova alvo (opcional)</label><input type="date" id="cfg-race"><small>Preenchida, ela define o número de semanas.</small></div>
+        <div class="field" style="grid-column:1/-1"><label>Provas no meio do ciclo</label><div id="race-list"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="race-add">+ Adicionar prova</button></div>`);
+      const st = document.getElementById("cfg-start"), rd = document.getElementById("cfg-race"), list = document.getElementById("race-list");
+      st.value = state.startDate || ""; rd.value = state.raceDate || ""; weeksEl.disabled = !!state.raceDate;
+      st.onchange = () => { state.startDate = st.value ? isoD(monday(dateD(st.value))) : ""; st.value = state.startDate; saveState(); };
+      rd.onchange = () => { state.raceDate = rd.value; weeksEl.disabled = !!rd.value; saveState(); };
+      const opt = (v, cur, t) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${t}</option>`;
+      const draw = () => {
+        list.innerHTML = state.races.map((r, i) => `<div data-i="${i}" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+          <input type="date" data-k="date" value="${r.date}">
+          <select data-k="km">${[5, 10, 15, 21.1, 42.2].map(k => opt(k, r.km, k + " km")).join("")}</select>
+          <select data-k="pri">${opt("A", r.pri, "A: principal")}${opt("B", r.pri, "B: importante")}${opt("C", r.pri, "C: treino")}</select>
+          <button type="button" class="btn btn-secondary btn-sm">Remover</button></div>`).join("");
+        list.querySelectorAll("[data-i]").forEach(row => {
+          const i = Number(row.dataset.i);
+          row.querySelectorAll("[data-k]").forEach(el => el.onchange = () => { state.races[i][el.dataset.k] = el.value; saveState(); });
+          row.querySelector("button").onclick = () => { state.races.splice(i, 1); saveState(); draw(); };
+        });
+      };
+      document.getElementById("race-add").onclick = () => { state.races.push({ date: "", km: 10, pri: "B" }); draw(); };
+      draw();
+    })();
+    const baseRender = renderWeekEditor;
+    renderWeekEditor = function () {
+      baseRender();
+      const wk = state.plan[state.selectedWeek];
+      if (!wk) return;
+      document.getElementById("wk-note").value = (state.notes || {})[wk.week] || "";
+      const list = review(state.selectedWeek);
+      document.getElementById("wk-warn").innerHTML = list.length ? `<p><strong>Revisar antes de enviar</strong><br>⚠️ ${list.join("<br>⚠️ ")}</p>` : "";
+    };
+
+    (() => {
+      state.notes = state.notes || {};
+      if (state.coach === undefined) { state.coach = "Thiago Gomes"; state.handle = "@correth87"; }
+      document.getElementById("wk-note").oninput = e => { state.notes[state.plan[state.selectedWeek].week] = e.target.value; saveState(); };
+
+      const KEY = "plano_corre_atletas";
+      const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+      const store = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch (e) { showToast("Não foi possível salvar"); return false; } };
+      document.getElementById("tab-avaliacao").insertAdjacentHTML("afterbegin", `<div class="card">
+        <div class="form-grid">
+          <div class="field"><label for="at-list">Atletas salvos</label><select id="at-list"></select></div>
+          <div class="field"><label for="at-coach">Treinador</label><input id="at-coach"></div>
+          <div class="field"><label for="at-handle">Instagram</label><input id="at-handle"></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="at-save">Salvar atleta</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="at-del">Excluir</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="at-export">Fazer backup</button>
+        <label class="btn btn-secondary btn-sm">Restaurar<input type="file" id="at-file" accept=".json" hidden></label>
+        <small>Salve o atleta atual antes de abrir outro. O nome vem da aba Configurar.</small></div>`);
+      const $ = id => document.getElementById(id);
+      const fill = () => { $("at-list").innerHTML = `<option value="">Escolher…</option>` + Object.keys(load()).sort().map(n => `<option>${esc(n)}</option>`).join(""); };
+      fill();
+      ["coach", "handle"].forEach(k => { $("at-" + k).value = state[k]; $("at-" + k).oninput = e => { state[k] = e.target.value; saveState(); }; });
+      $("at-save").onclick = () => { const a = load(); a[state.athleteName] = state; if (store(a)) { fill(); showToast("Atleta salvo"); } };
+      $("at-list").onchange = e => {
+        const a = load()[e.target.value];
+        if (!a || !confirm("Abrir este atleta? Alterações não salvas serão perdidas.")) { e.target.value = ""; return; }
+        state = { ...a, coach: state.coach, handle: state.handle }; saveState(); location.reload();
+      };
+      $("at-del").onclick = () => {
+        const a = load(), n = $("at-list").value || state.athleteName;
+        if (a[n] && confirm(`Excluir ${n}?`)) { delete a[n]; store(a); fill(); }
+      };
+      $("at-export").onclick = async () => {
+        const file = new File([JSON.stringify(load())], "plano-corre-backup.json", { type: "application/json" });
+        if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} return; }
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(file); link.download = file.name; link.click();
+      };
+      $("at-file").onchange = async e => {
+        try { const data = JSON.parse(await e.target.files[0].text()); if (store({ ...load(), ...data })) { fill(); showToast("Backup restaurado"); } }
+        catch (x) { showToast("Arquivo inválido"); }
+      };
+      renderWeekEditor();
     })();
   </script>
 <div id="print"></div>
