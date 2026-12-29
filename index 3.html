@@ -1,0 +1,3059 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Plano Corre" />
+  <link rel="apple-touch-icon" href="icone.png" />
+  <title>Plano Corre — Avaliação & Periodização</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080808'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23FFD400' stroke-width='3'/%3E%3Cpath d='M36 10L16 36h14l-4 18 22-28H34l2-16z' fill='%23FFD400'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-2: #F4F4F5;
+      --surface-3: #E9E9EC;
+      --border: #E4E4E7;
+      --text: #18181B;
+      --muted: #63636B;
+      --yellow: #FFD400;
+      --yellow-hover: #E6BF00;
+      --yellow-dim: rgba(255, 212, 0, 0.18);
+      --z1: #0284C7;
+      --z2: #16A34A;
+      --z3: #CA8A04;
+      --z4: #EA580C;
+      --z5: #DC2626;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: #080808;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .brand-title span { color: var(--text); }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .vdot-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vdot-pill strong {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    /* Tabs */
+    .tabs-wrap {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .tabs {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 150px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: #A1A1AA;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--yellow);
+      color: #111111;
+      border-color: var(--yellow);
+    }
+
+    /* Sections */
+    .tab-panel { display: none; padding-top: 20px; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      background: var(--yellow);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--yellow);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--yellow);
+      color: #111111;
+    }
+    .btn-primary:hover { background: var(--yellow-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--yellow); color: var(--text); }
+
+    .btn-dark {
+      background: #18181B;
+      color: #FFD400;
+      border: 1px solid #18181B;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    /* Test Chips */
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .test-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .test-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+
+    .test-chip small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .test-chip.active {
+      background: var(--yellow-dim);
+      border-color: var(--yellow);
+      color: var(--text);
+    }
+
+    .test-chip.active small { color: #713F12; }
+
+    /* KPI Boxes */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .kpi-box.highlight {
+      border-color: var(--yellow);
+      background: linear-gradient(180deg, rgba(255, 212, 0, 0.16), rgba(255, 212, 0, 0.04));
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 900;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .zone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      color: #FFFFFF;
+    }
+
+    .pace-val {
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Day Selector */
+    .days-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .day-toggle {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: var(--radius-sm);
+      padding: 10px 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .day-toggle.active-run {
+      background: var(--yellow);
+      color: #080808;
+      border-color: var(--yellow);
+    }
+
+    .day-toggle.active-str {
+      background: rgba(2, 132, 199, 0.15);
+      color: #0284C7;
+      border-color: #0284C7;
+    }
+
+    /* Macrocycle Bar Chart */
+    .macro-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 150px;
+      padding: 14px 4px 4px;
+      overflow: visible;
+    }
+
+    .macro-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .macro-km {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .macro-bar {
+      width: 100%;
+      max-width: 32px;
+      border-radius: 6px 6px 2px 2px;
+      background: #A1A1AA;
+      transition: all 0.2s;
+      min-height: 10px;
+    }
+
+    .macro-col.phase-base .macro-bar { background: #3B82F6; }
+    .macro-col.phase-build .macro-bar { background: #FFD400; }
+    .macro-col.phase-peak .macro-bar { background: #8B5CF6; }
+    .macro-col.phase-taper .macro-bar { background: #22C55E; }
+    .macro-col.is-deload .macro-bar { background: #94A3B8; opacity: 1; border: 1.5px dashed #334155; }
+    .macro-col.selected .macro-bar { box-shadow: 0 0 0 2px #18181B; }
+
+    .macro-wk {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .macro-col.selected .macro-wk { color: var(--text); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Workout Day Cards */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .phase-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--yellow-dim);
+      color: var(--text);
+      border: 1px solid rgba(202, 138, 4, 0.35);
+    }
+
+    .wk {
+      background: var(--surface-2);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      border-left: 5px solid #A1A1AA;
+    }
+    .wk summary, .ph summary, .sumdet summary {
+      cursor: pointer;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wk summary { padding: 8px 12px; list-style: none; }
+    .wk summary::-webkit-details-marker { display: none; }
+    .wk b { width: 78px; font-size: 0.85rem; color: var(--text); }
+    .wk span { flex: 1; }
+    .wk.off { opacity: 0.5; }
+    .wk-body {
+      padding: 0 12px 12px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .wk-body p { grid-column: 1 / -1; }
+    .wk-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .zbar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; margin: 8px 0; }
+    .chart-t { font-weight: 800; margin-top: 18px; }
+    .ph { border-bottom: 1px solid var(--border); }
+    .swk { padding: 10px 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chips i {
+      font-style: normal;
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      border-left: 4px solid;
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+
+    /* Summary Card */
+    .summary-banner {
+      background: #FFFFFF;
+      border: 2px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-athlete {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .summary-goal {
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    /* Modal Intervals.icu */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #FFFFFF;
+      color: var(--text);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-close {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .icu-day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+    .icu-day-info {
+      font-size: 0.84rem;
+      line-height: 1.3;
+      min-width: 0;
+      flex: 1;
+    }
+    .icu-day-info strong { display: block; }
+    .icu-day-info span { color: var(--muted); font-size: 0.76rem; }
+    .icu-scope-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .icu-scope-btn {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .icu-scope-btn.active {
+      background: var(--yellow);
+      color: #111111;
+      border-color: #111111;
+    }
+    .icu-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .icu-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .icu-status.ok { color: #15803D; }
+    .icu-status.err { color: #DC2626; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--yellow);
+      color: #111111;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 11px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 28px;
+      padding: 0 16px;
+    }
+
+    @media (max-width: 640px) {
+      body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+      .container { padding: 0 10px; }
+      .card, .summary-banner { padding: 14px; }
+      input, select, textarea { font-size: 16px; }
+      .tabs-wrap {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        border-top: 1px solid var(--border);
+        border-bottom: none;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .tabs { gap: 4px; padding: 8px; }
+      .tab-btn { min-width: 0; padding: 12px 2px; font-size: 0.78rem; }
+      .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+      .days-row { gap: 4px; }
+      th, td { padding: 9px 5px; }
+      .macro-km { font-size: 0.56rem; }
+      .macro-wk { font-size: 0.6rem; }
+    }
+
+    #print { display: none; }
+    @page { margin: 12mm; }
+    @media print {
+      body { padding: 0; font-size: 10.5pt; color: #111; background: #FFF; }
+      body > *:not(#print) { display: none !important; }
+      #print { display: block !important; }
+      #print h1 { font-size: 19pt; margin: 0; }
+      #print h2 { font-size: 11.5pt; margin: 0 0 4px; }
+      #print section { break-inside: avoid; margin-top: 14px; }
+      #print table { width: 100%; border-collapse: collapse; }
+      #print td { border-bottom: 1px solid #DDD; padding: 3px 6px; text-align: left; vertical-align: top; color: #111; }
+      #print td:first-child { width: 11%; font-weight: 700; }
+      #print td:nth-child(2) { width: 24%; }
+      #print td:nth-child(3) { width: 11%; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">PLANO <span>CORRE</span></div>
+          <div class="brand-sub">Avaliação • Zonas • Periodização</div>
+        </div>
+      </div>
+      <div class="vdot-pill">
+        <span>VO₂máx</span>
+        <strong id="header-vdot">--</strong>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-wrap">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="avaliacao">Avaliação</button>
+      <button class="tab-btn" data-tab="config">Configurar</button>
+      <button class="tab-btn" data-tab="periodizacao">Semanas</button>
+      <button class="tab-btn" data-tab="resumo">Resumo</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ABA 1: AVALIAÇÃO & ZONAS -->
+    <section id="tab-avaliacao" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Atletas &amp; Treinador</h2>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="at-list" id="at-list-label">Atletas salvos</label>
+            <select id="at-list"></select>
+          </div>
+          <div class="field">
+            <label for="at-coach">Treinador</label>
+            <input id="at-coach" type="text" placeholder="Seu nome" />
+          </div>
+          <div class="field">
+            <label for="at-handle">Instagram</label>
+            <input id="at-handle" type="text" placeholder="@seuinstagram" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="at-save">💾 Salvar atleta</button>
+          <button type="button" class="btn btn-dark btn-sm" id="at-new">+ Novo atleta</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="at-del">Excluir</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="at-export">Backup JSON</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">Restaurar<input type="file" id="at-file" accept=".json,application/json" hidden></label>
+        </div>
+        <p style="font-size:0.76rem; color:var(--muted); margin-top:8px;">
+          O atleta atual é salvo automaticamente na lista. Use <strong>+ Novo atleta</strong> para cadastrar outro aluno sem sobrescrever o atual.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Teste de Desempenho (8 Protocolos)</h2>
+        </div>
+
+        <div class="test-grid" id="test-selector">
+          <button class="test-chip active" data-test="5k">5 km<small>Tempo</small></button>
+          <button class="test-chip" data-test="3k">3 km<small>Tempo</small></button>
+          <button class="test-chip" data-test="1k">1 km<small>Tempo</small></button>
+          <button class="test-chip" data-test="1m">1 Milha<small>1.609 m</small></button>
+          <button class="test-chip" data-test="cooper">Cooper 12'<small>Distância</small></button>
+          <button class="test-chip" data-test="t5">Teste 5'<small>Distância</small></button>
+          <button class="test-chip" data-test="t30">Teste 30'<small>Distância</small></button>
+          <button class="test-chip" data-test="custom">Personalizado<small>Dist. + Tempo</small></button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field" id="field-dist" style="display:none;">
+            <label for="input-dist">Distância (metros)</label>
+            <input type="number" id="input-dist" value="2800" min="400" max="50000" step="10" />
+          </div>
+
+          <div class="field" id="field-time">
+            <label for="input-time">Tempo (mm:ss ou hh:mm:ss)</label>
+            <input type="text" id="input-time" value="22:30" placeholder="ex: 22:30" />
+          </div>
+
+          <div class="field">
+            <label for="input-gender">Gênero (Classificação)</label>
+            <select id="input-gender">
+              <option value="M">Masculino</option>
+              <option value="F">Feminino</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box highlight">
+            <div class="kpi-label">VO₂máx / VDOT Estimado</div>
+            <div class="kpi-value" id="kpi-vdot">--</div>
+            <div class="kpi-sub">ml/kg/min</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Nível Atual</div>
+            <div class="kpi-value" id="kpi-level" style="font-size:1.3rem;">--</div>
+            <div class="kpi-sub" id="kpi-test-pace">Ritmo do teste: --</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Limiar (Z4)</div>
+            <div class="kpi-value" id="kpi-threshold">--</div>
+            <div class="kpi-sub">min/km estimado</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">5 Zonas de Intensidade</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Zona</th>
+                  <th>Objetivo</th>
+                  <th>Ritmo (/km)</th>
+                </tr>
+              </thead>
+              <tbody id="zones-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Previsão de Provas</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Distância</th>
+                  <th>Tempo Previsto</th>
+                  <th>Ritmo Médio</th>
+                </tr>
+              </thead>
+              <tbody id="predictions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: CONFIGURAR PLANO -->
+    <section id="tab-config" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Dados do Aluno &amp; Macrociclo</h2>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfg-name">Nome do Aluno</label>
+            <input type="text" id="cfg-name" value="Atleta Plano Corre" placeholder="Nome do aluno" />
+          </div>
+
+          <div class="field">
+            <label for="cfg-goal">Distância Alvo</label>
+            <select id="cfg-goal">
+              <option value="5">5 km</option>
+              <option value="10" selected>10 km</option>
+              <option value="21.1">21,1 km (Meia Maratona)</option>
+              <option value="42.2">42,2 km (Maratona)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cfg-weeks">Duração do Macrociclo</label>
+            <select id="cfg-weeks">
+              <option value="4">4 semanas</option>
+              <option value="6">6 semanas</option>
+              <option value="8">8 semanas</option>
+              <option value="10">10 semanas</option>
+              <option value="12" selected>12 semanas</option>
+              <option value="16">16 semanas</option>
+              <option value="20">20 semanas</option>
+              <option value="24">24 semanas</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cfg-start">Início do plano</label>
+            <input type="date" id="cfg-start" />
+          </div>
+
+          <div class="field">
+            <label for="cfg-race">Data da prova alvo (opcional)</label>
+            <input type="date" id="cfg-race" />
+            <small style="color:var(--muted); font-size:0.74rem;">Preenchida, define o número de semanas.</small>
+          </div>
+
+          <div class="field">
+            <label for="cfg-start-vol">Volume atual do atleta (km/semana)</label>
+            <input type="number" id="cfg-start-vol" value="25" min="8" max="140" step="1" />
+          </div>
+
+          <div class="field">
+            <label for="cfg-level">Nível</label>
+            <select id="cfg-level">
+              <option value="">Automático (VDOT)</option>
+              <option value="0">Iniciante</option>
+              <option value="1">Intermediário</option>
+              <option value="2">Avançado</option>
+            </select>
+            <small id="range-info" style="color:var(--muted); font-size:0.74rem;"></small>
+          </div>
+
+          <div class="field" style="grid-column:1/-1;">
+            <label>Provas no meio do ciclo</label>
+            <div id="race-list"></div>
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" id="race-add">+ Adicionar prova</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <label>Dias de Corrida (clique para selecionar)</label>
+          <div class="days-row" id="run-days-selector"></div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <label>Dias de Força / Musculação</label>
+          <div class="days-row" id="str-days-selector"></div>
+        </div>
+
+        <div style="margin-top: 20px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-generate-plan">⚡ Gerar Periodização</button>
+          <button class="btn btn-secondary" id="btn-reset-defaults">Restaurar Padrão</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: PERIODIZAÇÃO -->
+    <section id="tab-periodizacao" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Evolução do Volume Semanal</h2>
+          <span style="font-size:0.78rem; color:var(--muted);">Clique em uma semana para editar</span>
+        </div>
+
+        <div class="macro-bars" id="macro-bars"></div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:#3B82F6;"></span> Base</span>
+          <span class="legend-item"><span class="dot" style="background:#FFD400;"></span> Construção</span>
+          <span class="legend-item"><span class="dot" style="background:#8B5CF6;"></span> Específico</span>
+          <span class="legend-item"><span class="dot" style="background:#22C55E;"></span> Polimento</span>
+          <span class="legend-item"><span class="dot" style="background:#94A3B8; border:1.5px dashed #334155;"></span> Descarga</span>
+        </div>
+        <div id="long-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="week-nav">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" id="btn-prev-week">◀</button>
+            <strong id="week-title" style="font-size:1.05rem;">Semana 1</strong>
+            <button class="btn btn-secondary btn-sm" id="btn-next-week">▶</button>
+            <span class="phase-tag" id="week-phase-tag">Base</span>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.86rem; color:var(--muted);">
+              Volume: <strong id="week-total-km" style="color: var(--text);">0 km</strong>
+            </span>
+            <button class="btn btn-primary btn-sm" id="btn-copy-whatsapp">📲 WhatsApp</button>
+            <button class="btn btn-dark btn-sm" id="btn-open-intervals">📤 Intervals.icu</button>
+          </div>
+        </div>
+
+        <div id="week-zones"></div>
+        <div id="sug"></div>
+        <div id="week-days-list"></div>
+        <div class="field" style="margin-top:12px;">
+          <label for="wk-note">Observações da semana</label>
+          <textarea id="wk-note" rows="3" placeholder="Ex.: Foco em soltar a passada e caprichar na hidratação."></textarea>
+        </div>
+        <div id="wk-warn" style="margin-top:10px; font-size:0.85rem;"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RESUMO & EXPORTAR -->
+    <section id="tab-resumo" class="tab-panel">
+      <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+        <button class="btn btn-primary" id="btn-download-pdf">📄 Gerar PDF do Atleta</button>
+        <button class="btn btn-dark" id="btn-summary-intervals">📤 Enviar pro Intervals.icu</button>
+        <button class="btn btn-secondary" id="btn-copy-summary">📋 Copiar Resumo</button>
+        <button class="btn btn-secondary" id="btn-print-pdf">🖨️ Imprimir</button>
+      </div>
+
+      <div class="summary-banner">
+        <div class="summary-top">
+          <div>
+            <div style="font-size:0.75rem; font-weight:900; letter-spacing:0.08em; color: var(--text); text-transform:uppercase;">
+              PLANO CORRE • FICHA DO ATLETA
+            </div>
+            <div class="summary-athlete" id="sum-name">Atleta Plano Corre</div>
+            <div class="summary-goal" id="sum-goal">Objetivo: 10 km • 12 semanas</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="kpi-label">VO₂máx / VDOT</div>
+            <div style="font-size:2rem; font-weight:900; color: var(--text); line-height:1.1;" id="sum-vdot">--</div>
+            <div style="font-size:0.8rem; font-weight:700;" id="sum-level">--</div>
+          </div>
+        </div>
+
+        <details class="sumdet"><summary><strong>Zonas e previsões de prova</strong></summary>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color: var(--text); margin-bottom:8px;">
+              Zonas de Treino
+            </h3>
+            <table>
+              <thead>
+                <tr><th>Zona</th><th>Descrição</th><th>Ritmo</th></tr>
+              </thead>
+              <tbody id="sum-zones"></tbody>
+            </table>
+          </div>
+
+          <div>
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color: var(--text); margin-bottom:8px;">
+              Previsão de Provas
+            </h3>
+            <table>
+              <thead>
+                <tr><th>Prova</th><th>Tempo</th><th>Pace</th></tr>
+              </thead>
+              <tbody id="sum-preds"></tbody>
+            </table>
+          </div>
+        </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Visão Geral dos Mesociclos</h2>
+        </div>
+        <div id="sum-weeks"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    PLANO CORRE — Ferramenta de avaliação e prescrição de corrida.
+  </footer>
+
+  <!-- MODAL INTERVALS.ICU -->
+  <div class="modal-backdrop" id="icu-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="icu-modal-title" style="font-size:1.05rem; font-weight:900;">Enviar para Intervals.icu</h3>
+        <button type="button" class="modal-close" id="icu-modal-close" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="icu-scope-tabs" id="icu-scope-tabs">
+        <button type="button" class="icu-scope-btn active" data-scope="week">Semana atual</button>
+        <button type="button" class="icu-scope-btn" data-scope="month">Mês (4 sem.)</button>
+        <button type="button" class="icu-scope-btn" data-scope="all">Planilha toda</button>
+      </div>
+      <p id="icu-scope-summary" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;"></p>
+
+      <!-- Opção 1: Envio direto via API -->
+      <div class="icu-box">
+        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">🚀 Enviar direto pro Calendário (em lote)</div>
+        <p style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">
+          No Intervals.icu, vá em <strong>Configurações → Developer Settings</strong> para copiar sua <strong>API Key</strong>. Para sua própria conta use ID <strong>0</strong>; para um aluno, use o ID dele (ex.: <code>i12345</code>).
+        </p>
+        <div class="form-grid" style="grid-template-columns:1.3fr 0.7fr; gap:8px;">
+          <div class="field">
+            <label for="icu-api-key">API Key (Intervals.icu)</label>
+            <input type="password" id="icu-api-key" placeholder="Cole sua API Key" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="icu-athlete-id">ID Atleta</label>
+            <input type="text" id="icu-athlete-id" value="0" placeholder="0 ou i12345" />
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary btn-sm" id="icu-push-api" style="flex:1;">🚀 Enviar direto pro Intervals.icu</button>
+        </div>
+        <div class="icu-status" id="icu-api-status"></div>
+      </div>
+
+      <!-- Opção 2: Pacote ZIP / TXT -->
+      <div class="icu-box">
+        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">📦 Baixar pacote de arquivos (sem API Key)</div>
+        <p style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">
+          Baixe um único <strong>.ZIP</strong> com todos os arquivos <strong>.ZWO</strong> do período para importar em lote na Biblioteca do Intervals.icu, ou leve o texto completo.
+        </p>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-dark btn-sm" id="icu-download-zip">📦 Baixar .ZIP (.ZWO)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="icu-download-week-txt">📥 Baixar .TXT</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="icu-copy-week-txt">📋 Copiar Texto</button>
+        </div>
+      </div>
+
+      <!-- Lista individual da semana atual -->
+      <details>
+        <summary style="cursor:pointer; font-size:0.82rem; font-weight:800; padding:6px 0;">Treinos individuais da semana atual</summary>
+        <div id="icu-days-list" style="margin-top:8px;"></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copiado!</div>
+  <div id="print"></div>
+
+  <script>
+    const DAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+    const COLORS = ["var(--z1)", "var(--z2)", "var(--z3)", "var(--z4)", "var(--z5)"];
+    const ATHLETES_KEY = "plano_corre_atletas";
+    const CURRENT_KEY = "plano_corre_v1";
+
+    const WORKOUT_TYPES = {
+      descanso:     { label: "Descanso",              zone: null, isRun: false },
+      forca:        { label: "Força / Musculação",    zone: null, isRun: false },
+      regenerativo: { label: "Regenerativo (Z1)",     zone: 0,    isRun: true },
+      rodagem:      { label: "Rodagem Leve (Z2)",     zone: 1,    isRun: true },
+      tempo:        { label: "Tempo / Ritmo (Z3)",    zone: 2,    isRun: true },
+      limiar:       { label: "Limiar (Z4)",           zone: 3,    isRun: true },
+      intervalado:  { label: "Intervalado (Z5)",      zone: 4,    isRun: true },
+      longao:       { label: "Longão (Z2)",           zone: 1,    isRun: true },
+      prova:        { label: "Prova",                 zone: 3,    isRun: true }
+    };
+
+    const TESTS = {
+      "5k":     { mode: "time", dist: 5000, defaultTime: "22:30" },
+      "3k":     { mode: "time", dist: 3000, defaultTime: "12:50" },
+      "1k":     { mode: "time", dist: 1000, defaultTime: "03:55" },
+      "1m":     { mode: "time", dist: 1609, defaultTime: "06:35" },
+      "cooper": { mode: "dist", time: 12,   defaultDist: 2800 },
+      "t5":     { mode: "dist", time: 5,    defaultDist: 1250 },
+      "t30":    { mode: "dist", time: 30,   defaultDist: 6400 },
+      "custom": { mode: "both", defaultDist: 10000, defaultTime: "46:30" }
+    };
+
+    const RANGES = {
+      5:    [[16, 32], [32, 48], [48, 64]],
+      10:   [[24, 40], [40, 56], [56, 80]],
+      21.1: [[32, 48], [40, 56], [72, 88]],
+      42.2: [[48, 64], [64, 88], [88, 112]]
+    };
+
+    const HARD = ["tempo", "limiar", "intervalado"];
+    const OPTS = {
+      done: ["Completo", "Parcial", "Não realizado"],
+      resp: ["Adequado", "Exigente", "Acima do limite"],
+      why: ["Nada", "Cansaço", "Dor", "Falta de tempo", "Clima"]
+    };
+
+    function createDefaultState(name = "Atleta Plano Corre") {
+      return {
+        test: "5k",
+        dist: 5000,
+        timeStr: "22:30",
+        gender: "M",
+        vdot: 43.5,
+        zones: [],
+        predictions: [],
+        athleteName: name,
+        coach: "Thiago Gomes",
+        handle: "@correth87",
+        icuAthleteId: "0",
+        goalKm: 10,
+        totalWeeks: 12,
+        startVol: 25,
+        level: "",
+        startDate: "",
+        raceDate: "",
+        races: [],
+        runDays: [1, 3, 5, 6],
+        strDays: [0, 2],
+        selectedWeek: 0,
+        plan: [],
+        notes: {},
+        fb: {},
+        done: {},
+        undo: [],
+        paceAdj: []
+      };
+    }
+
+    let state = createDefaultState();
+    let activeAthleteKey = "";
+    let openDay = -1;
+
+    const r1 = x => Math.round(x * 10) / 10;
+    const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const slugify = t => String(t || "atleta").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "atleta";
+
+    const dateD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+    const monday = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+    const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const daysFrom = s => Math.round((dateD(s) - dateD(state.startDate)) / 864e5);
+
+    function dl(w, i) {
+      if (!state.startDate) return DAYS[i];
+      const d = dateD(state.startDate);
+      d.setDate(d.getDate() + w * 7 + i);
+      return `${DAYS[i]} ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function isoForDay(w, i) {
+      if (!state.startDate) return "";
+      const d = dateD(state.startDate);
+      d.setDate(d.getDate() + w * 7 + i);
+      return isoD(d);
+    }
+
+    /* ---------- PERSISTÊNCIA E LISTA DE ATLETAS ---------- */
+    function loadAthletesMap() {
+      try {
+        const raw = localStorage.getItem(ATHLETES_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function storeAthletesMap(map) {
+      try {
+        localStorage.setItem(ATHLETES_KEY, JSON.stringify(map));
+        return true;
+      } catch (e) {
+        showToast("Não foi possível salvar no aparelho.");
+        return false;
+      }
+    }
+
+    function renderAthletesDropdown() {
+      const sel = document.getElementById("at-list");
+      const lbl = document.getElementById("at-list-label");
+      if (!sel) return;
+      const map = loadAthletesMap();
+      const names = Object.keys(map).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      const curName = (state.athleteName || "").trim();
+      if (lbl) lbl.textContent = `Atletas salvos (${names.length})`;
+
+      if (!names.length) {
+        sel.innerHTML = `<option value="">Nenhum atleta salvo</option>`;
+        return;
+      }
+      sel.innerHTML = names.map(n =>
+        `<option value="${esc(n)}" ${n === curName ? "selected" : ""}>${esc(n)}</option>`
+      ).join("");
+    }
+
+    function saveState(syncList = true) {
+      try { localStorage.setItem(CURRENT_KEY, JSON.stringify(state)); } catch (e) {}
+      if (syncList) {
+        const name = (state.athleteName || "").trim();
+        if (name) {
+          const map = loadAthletesMap();
+          if (activeAthleteKey && activeAthleteKey !== name && map[activeAthleteKey] && !map[name]) {
+            delete map[activeAthleteKey];
+          }
+          map[name] = JSON.parse(JSON.stringify(state));
+          storeAthletesMap(map);
+          activeAthleteKey = name;
+          renderAthletesDropdown();
+        }
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(CURRENT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...createDefaultState(), ...parsed };
+        }
+      } catch (e) {}
+      state.races = state.races || [];
+      state.notes = state.notes || {};
+      state.fb = state.fb || {};
+      state.done = state.done || {};
+      state.undo = state.undo || [];
+      state.paceAdj = state.paceAdj || [];
+      if (state.coach === undefined) state.coach = "Thiago Gomes";
+      if (state.handle === undefined) state.handle = "@correth87";
+      activeAthleteKey = (state.athleteName || "").trim();
+    }
+
+    /* ---------- CÁLCULOS VDOT / ZONAS ---------- */
+    function parseTimeToMinutes(str) {
+      const clean = String(str || "").trim();
+      if (!clean) return 0;
+      const parts = clean.split(":").map(Number);
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 1) return parts[0];
+      if (parts.length === 2) return parts[0] + parts[1] / 60;
+      if (parts.length === 3) return parts[0] * 60 + parts[1] + parts[2] / 60;
+      return 0;
+    }
+
+    function calcVDOT(distMeters, timeMinutes) {
+      if (distMeters <= 0 || timeMinutes <= 0) return 30;
+      const v = distMeters / timeMinutes;
+      const vo2 = -4.60 + 0.182258 * v + 0.000104 * v * v;
+      const pct = 0.8 + 0.1894393 * Math.exp(-0.012778 * timeMinutes) + 0.2989558 * Math.exp(-0.1932605 * timeMinutes);
+      return Math.max(20, Math.min(85, vo2 / pct));
+    }
+
+    function paceSecFromPct(vdot, pct) {
+      const targetVo2 = vdot * pct;
+      const a = 0.000104;
+      const b = 0.182258;
+      const c = -(4.60 + targetVo2);
+      const disc = b * b - 4 * a * c;
+      const v = (-b + Math.sqrt(Math.max(0, disc))) / (2 * a);
+      return 60000 / v;
+    }
+
+    function predictRaceMinutes(vdot, distMeters) {
+      let low = 1, high = 600;
+      for (let i = 0; i < 40; i++) {
+        const mid = (low + high) / 2;
+        if (calcVDOT(distMeters, mid) > vdot) low = mid;
+        else high = mid;
+      }
+      return (low + high) / 2;
+    }
+
+    function formatPace(secPerKm) {
+      if (!isFinite(secPerKm) || secPerKm <= 0) return "--:--";
+      let totalSec = Math.round(secPerKm);
+      const min = Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
+      return `${min}:${String(sec).padStart(2, "0")}`;
+    }
+
+    function formatClock(totalMinutes) {
+      let totalSec = Math.round(totalMinutes * 60);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return `${h}h${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function classifyVDOT(vdot, gender) {
+      const shift = gender === "F" ? -5 : 0;
+      if (vdot < 36 + shift) return "Iniciante";
+      if (vdot < 45 + shift) return "Intermediário";
+      if (vdot < 55 + shift) return "Avançado";
+      return "Elite";
+    }
+
+    function computeEvaluation() {
+      const tCfg = TESTS[state.test];
+      let d = state.dist;
+      let t = parseTimeToMinutes(state.timeStr);
+
+      if (tCfg.mode === "time") d = tCfg.dist;
+      if (tCfg.mode === "dist") t = tCfg.time;
+
+      if (d < 200 || t <= 0) return;
+
+      state.vdot = calcVDOT(d, t);
+
+      const zoneDefs = [
+        { code: "Z1", name: "Regenerativo", color: "var(--z1)", low: 0.59, high: 0.67 },
+        { code: "Z2", name: "Base / Rodagem", color: "var(--z2)", low: 0.67, high: 0.76 },
+        { code: "Z3", name: "Tempo / Ritmo", color: "var(--z3)", low: 0.76, high: 0.84 },
+        { code: "Z4", name: "Limiar", color: "var(--z4)", low: 0.84, high: 0.90 },
+        { code: "Z5", name: "VO₂máx / Tiros", color: "var(--z5)", low: 0.95, high: 1.00 }
+      ];
+
+      state.zones = zoneDefs.map(z => {
+        const slow = paceSecFromPct(state.vdot, z.low);
+        const fast = paceSecFromPct(state.vdot, z.high);
+        return {
+          ...z,
+          slowSec: slow,
+          fastSec: fast,
+          midSec: (slow + fast) / 2,
+          range: `${formatPace(fast)} – ${formatPace(slow)}`
+        };
+      });
+
+      const raceDists = [
+        { label: "5 km", m: 5000 },
+        { label: "10 km", m: 10000 },
+        { label: "15 km", m: 15000 },
+        { label: "21,1 km (Meia)", m: 21097.5 },
+        { label: "42,2 km (Maratona)", m: 42195 }
+      ];
+
+      state.predictions = raceDists.map(r => {
+        const mins = predictRaceMinutes(state.vdot, r.m);
+        const paceSec = (mins * 60) / (r.m / 1000);
+        return {
+          label: r.label,
+          time: formatClock(mins),
+          pace: `${formatPace(paceSec)} /km`
+        };
+      });
+
+      renderEvaluation(d, t);
+      updateRangeInfo();
+      renderWeekEditor();
+      renderSummary();
+      saveState();
+    }
+
+    function renderEvaluation(distM, timeMin) {
+      const vdotStr = state.vdot.toFixed(1);
+      const level = classifyVDOT(state.vdot, state.gender);
+      const testPace = formatPace((timeMin * 60) / (distM / 1000));
+
+      document.getElementById("header-vdot").textContent = vdotStr;
+      document.getElementById("kpi-vdot").textContent = vdotStr;
+      document.getElementById("kpi-level").textContent = level;
+      document.getElementById("kpi-test-pace").textContent = `Ritmo do teste: ${testPace} /km`;
+      document.getElementById("kpi-threshold").textContent = formatPace(state.zones[3].midSec);
+
+      document.getElementById("zones-tbody").innerHTML = state.zones.map(z => `
+        <tr>
+          <td><span class="zone-badge" style="background:${z.color};">${z.code}</span></td>
+          <td>${z.name}</td>
+          <td class="pace-val">${z.range} /km</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("predictions-tbody").innerHTML = state.predictions.map(p => `
+        <tr>
+          <td><strong>${p.label}</strong></td>
+          <td style="color: var(--text); font-weight:800;">${p.time}</td>
+          <td class="pace-val">${p.pace}</td>
+        </tr>
+      `).join("");
+    }
+
+    /* ---------- DESCRIÇÃO E DIVISÃO DOS TREINOS ---------- */
+    const nameOf = d => WORKOUT_TYPES[d.type].label.replace(/ \(.*\)/, "");
+
+    function zoneFor(d, zi) {
+      const z = state.zones[zi];
+      const w = state.plan.findIndex(x => x.days.includes(d));
+      const off = (state.paceAdj || []).filter(a => w >= a.from).reduce((t, a) => t + a.sec, 0);
+      if (!off) return z;
+      const range = z.range.replace(/(\d+):(\d\d)/g, (_, m, x) => {
+        const v = Number(m) * 60 + Number(x) + off;
+        return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+      });
+      return { ...z, range, midSec: z.midSec + off, fastSec: z.fastSec + off, slowSec: z.slowSec + off };
+    }
+
+    function split(d, weekKm) {
+      const cap = { tempo: 0.20, limiar: 0.10, intervalado: 0.08 }[d.type];
+      const km = Number(d.km || 0);
+      if (!cap) return { main: km, easy: 0, reps: 0, repMeters: 0, restSec: 0, set: "" };
+      let main = r1(Math.max(0, Math.min(km - 3, weekKm * cap, d.type === "intervalado" ? 10 : km)));
+      const w = Math.max(0, state.plan.findIndex(x => x.days.includes(d)));
+      let set = "", reps = 0, repMeters = 0, restSec = 0;
+      if (d.type === "intervalado" && main >= 1.2) {
+        const [len, restLabel, rSec] = [[400, "1 min", 60], [800, "2 min", 120], [1000, "2 min", 120], [1200, "3 min", 180]][w % 4];
+        const n = Math.max(2, Math.floor(main * 1000 / len));
+        main = n * len / 1000;
+        reps = n; repMeters = len; restSec = rSec;
+        set = `${n} × ${len} m (trote ${restLabel})`;
+      } else if (d.type === "limiar" && main >= 3.2 && w % 2 === 0) {
+        const len = main >= 6 ? 2000 : 1600;
+        const n = Math.floor(main * 1000 / len);
+        main = n * len / 1000;
+        reps = n; repMeters = len; restSec = 60;
+        set = `${n} × ${len} m (trote 1 min)`;
+      } else {
+        set = `${main} km contínuos`;
+      }
+      return { main, easy: r1(km - main), set, reps, repMeters, restSec };
+    }
+
+    function describe(d, weekKm) {
+      const meta = WORKOUT_TYPES[d.type];
+      if (d.type === "forca") return "Treino de força complementar";
+      if (!meta.isRun || !state.zones.length) return "Recuperação / mobilidade";
+      if (d.type === "prova") {
+        const idx = { 5: 0, 10: 1, 15: 2, 21.1: 3, 42.2: 4 }[d.km];
+        const p = state.predictions[idx];
+        return p ? `Dia da prova. Previsão: ${p.time} (${p.pace})` : "Dia da prova";
+      }
+      const z = zoneFor(d, meta.zone), e = zoneFor(d, 1);
+      const { main, easy, set } = split(d, weekKm);
+      const min = Math.round((main * z.midSec + easy * e.midSec) / 60);
+      if (!easy) return `${main} km a ${z.range}/km (~${min} min)`;
+      const half = r1(easy / 2);
+      return `Aquecimento ${half} km leve\nPrincipal: ${set} a ${z.range}/km\nDesaquecimento ${r1(easy - half)} km leve\nTotal ~${min} min`;
+    }
+
+    function short(d, total) {
+      const m = WORKOUT_TYPES[d.type];
+      if (d.type === "forca") return "Musculação";
+      if (!m.isRun) return "";
+      if (d.type === "prova") return describe(d, total).replace("Dia da prova. ", "");
+      const z = zoneFor(d, m.zone), { easy, set } = split(d, total);
+      if (!easy) return `Ritmo ${z.range}/km`;
+      const h = r1(easy / 2);
+      return `${h} km leve + ${set} a ${z.range}/km + ${r1(easy - h)} km leve`;
+    }
+
+    /* ---------- PERIODIZAÇÃO ---------- */
+    function getWeekVolume(wk) {
+      return wk.days.reduce((acc, d) => acc + (WORKOUT_TYPES[d.type]?.isRun ? Number(d.km || 0) : 0), 0);
+    }
+
+    function applyRaces(plan) {
+      const all = plan.flatMap(w => w.days);
+      const run = d => WORKOUT_TYPES[d.type].isRun && d.type !== "prova";
+      const half = x => Math.round(x * 2) / 2;
+      const ease = (d, max) => { if (d && run(d)) { d.type = "regenerativo"; d.km = Math.min(d.km, max); } };
+      if (state.raceDate) {
+        const t = daysFrom(state.raceDate), last = plan[plan.length - 1].days;
+        last.forEach(d => { if (d.type === "prova") { d.type = "descanso"; d.km = 0; } });
+        if (all[t]) Object.assign(all[t], { type: "prova", km: Number(state.goalKm) });
+        for (let k = t + 1; k < all.length; k++) Object.assign(all[k], { type: "descanso", km: 0 });
+        ease(all[t - 1], 5);
+      }
+      (state.races || []).forEach(r => {
+        if (!r.date) return;
+        const t = daysFrom(r.date);
+        if (t < 0 || t >= all.length || all[t].type === "prova") return;
+        const wk = plan[Math.floor(t / 7)];
+        Object.assign(all[t], { type: "prova", km: Number(r.km) });
+        const f = { A: 0.6, B: 0.75, C: 1 }[r.pri];
+        wk.days.forEach(d => {
+          if (!run(d)) return;
+          if (d.type === "longao") {
+            if (r.pri === "C") { d.type = "descanso"; d.km = 0; return; }
+            d.type = "rodagem";
+          }
+          d.km = half(d.km * f);
+        });
+        const prev = plan[Math.floor(t / 7) - 1];
+        if (r.pri === "A" && prev) prev.days.forEach(d => { if (run(d)) d.km = half(d.km * 0.8); });
+        ease(all[t - 1], 6);
+        const rec = r.km >= 42 ? 7 : r.km >= 21 ? 4 : r.km >= 10 ? 2 : 1;
+        for (let k = 1; k <= rec; k++) ease(all[t + k], 8);
+        wk.phase = wk.phase.split(" + ")[0] + " + Prova " + r.pri;
+      });
+    }
+
+    function generatePlan(silent = false) {
+      if (!silent && Object.keys(state.fb || {}).length && !confirm("Gerar um novo plano apaga os feedbacks deste atleta. Continuar?")) return;
+      if (!state.startDate) {
+        state.startDate = isoD(monday(new Date(Date.now() + 6 * 864e5)));
+        const stEl = document.getElementById("cfg-start");
+        if (stEl) stEl.value = state.startDate;
+      }
+      if (state.raceDate) {
+        const n = Math.floor(daysFrom(state.raceDate) / 7) + 1;
+        if (n < 4 || n > 40) { showToast("A prova alvo deve ficar entre 4 e 40 semanas do início"); return; }
+        state.totalWeeks = n;
+      }
+      const weeks = Number(state.totalWeeks);
+      const goal = Number(state.goalKm);
+      const startVol = Math.max(8, Number(state.startVol));
+      const label = classifyVDOT(state.vdot, state.gender);
+      const auto = /Inic/.test(label) ? 0 : /Inter/.test(label) ? 1 : 2;
+      const lvl = state.level === "" || state.level === undefined ? auto : Number(state.level);
+      const [lo, hi] = (RANGES[goal] || RANGES[21.1])[lvl];
+      const runDays = [...state.runDays].sort((a, b) => a - b);
+      const strDays = [...state.strDays];
+
+      if (runDays.length === 0) {
+        showToast("Selecione pelo menos 1 dia de corrida!");
+        return;
+      }
+
+      const taperWeeks = weeks >= 12 ? 2 : 1;
+      const peakVol = hi;
+      const buildEnd = weeks - taperWeeks;
+      const plan = [];
+
+      for (let w = 0; w < weeks; w++) {
+        const wkNum = w + 1;
+        let phase = "Base", phaseClass = "phase-base", isDeload = false;
+
+        if (w >= buildEnd) {
+          phase = "Polimento"; phaseClass = "phase-taper";
+        } else if (w >= Math.floor(buildEnd * 0.65)) {
+          phase = "Específico"; phaseClass = "phase-peak";
+        } else if (w >= Math.floor(buildEnd * 0.35)) {
+          phase = "Construção"; phaseClass = "phase-build";
+        }
+
+        let targetVol;
+        if (phase === "Polimento") {
+          const tIdx = w - buildEnd;
+          targetVol = Math.round(Math.min(peakVol, startVol * Math.pow(1.1, buildEnd - 1 - Math.floor((buildEnd - 1) / 4))) * (tIdx === 0 ? 0.72 : 0.52));
+        } else {
+          const progress = buildEnd > 1 ? w / (buildEnd - 1) : 1;
+          targetVol = Math.round(Math.min(lo + (hi - lo) * progress, startVol * Math.pow(1.1, w - Math.floor(w / 4))));
+          if (wkNum % 4 === 0 && wkNum < buildEnd) {
+            isDeload = true;
+            targetVol = Math.round(targetVol * 0.78);
+          }
+        }
+
+        const days = DAYS.map((_, dIdx) => ({
+          type: strDays.includes(dIdx) && !runDays.includes(dIdx) ? "forca" : "descanso",
+          km: 0
+        }));
+
+        const n = runDays.length;
+        const weights = [], types = [];
+
+        if (n === 1) {
+          types.push("longao"); weights.push(1);
+        } else if (n === 2) {
+          types.push("tempo", "longao"); weights.push(0.42, 0.58);
+        } else if (n === 3) {
+          types.push(phase === "Base" ? "rodagem" : "intervalado", "limiar", "longao");
+          weights.push(0.28, 0.30, 0.42);
+        } else if (n === 4) {
+          types.push("rodagem", phase === "Base" ? "tempo" : "intervalado", "limiar", "longao");
+          weights.push(0.20, 0.22, 0.23, 0.35);
+        } else {
+          for (let i = 0; i < n; i++) {
+            if (i === n - 1) { types.push("longao"); weights.push(0.32); }
+            else if (i === 1) { types.push(phase === "Base" ? "tempo" : "intervalado"); weights.push(0.18); }
+            else if (i === n - 2) { types.push("regenerativo"); weights.push(0.12); }
+            else if (i === Math.floor(n / 2)) { types.push("limiar"); weights.push(0.20); }
+            else { types.push("rodagem"); weights.push(0.18); }
+          }
+        }
+
+        const wSum = weights.reduce((a, b) => a + b, 0);
+        runDays.forEach((dayIndex, idx) => {
+          const km = Math.max(2, Math.round((targetVol * (weights[idx] / wSum)) * 2) / 2);
+          days[dayIndex] = { type: types[idx], km };
+        });
+
+        const longMax = { 5: 16, 10: 20, 21.1: 24, 42.2: 34 }[goal] || 24;
+        const lr = runDays[n - 1], extra = days[lr].km - longMax;
+        if (extra > 0 && n > 1) {
+          days[lr].km = longMax;
+          runDays.slice(0, -1).forEach(i => { days[i].km = Math.round((days[i].km + extra / (n - 1)) * 2) / 2; });
+        }
+
+        if (w === weeks - 1) {
+          const last = runDays[n - 1];
+          runDays.slice(0, -1).forEach((i, x) => {
+            days[i].km = Math.max(3, Math.round(days[i].km) / 2);
+            if (x === n - 2) days[i].type = "rodagem";
+          });
+          days[last] = { type: "prova", km: goal };
+        }
+
+        plan.push({ week: wkNum, phase, phaseClass, isDeload, days });
+      }
+
+      applyRaces(plan);
+      if (!silent) { state.fb = {}; state.done = {}; state.undo = []; state.paceAdj = []; }
+      state.plan = plan;
+      state.selectedWeek = 0;
+      renderMacroBars();
+      renderWeekEditor();
+      renderSummary();
+      saveState();
+
+      if (!silent) {
+        showToast("Periodização gerada e salva!");
+        switchTab("periodizacao");
+      }
+    }
+
+    function review(n) {
+      const w = state.plan[n], t = getWeekVolume(w), out = [];
+      const race = x => x.days.some(d => d.type === "prova");
+      const before = state.plan.slice(Math.max(0, n - 3), n).filter(x => !race(x)).map(getWeekVolume);
+      const ref = Math.max(0, ...before);
+      if (ref && !race(w) && t > ref * 1.12) out.push(`Volume ${Math.round((t / ref - 1) * 100)}% acima das semanas anteriores`);
+      const runs = w.days.filter(d => WORKOUT_TYPES[d.type].isRun && d.type !== "prova");
+      const long = Math.max(0, ...runs.filter(d => d.type === "longao").map(d => d.km));
+      if (long > t * 0.35) out.push(`Longão é ${Math.round(long / t * 100)}% do volume`);
+      if (runs.length && runs.reduce((a, d) => a + d.km, 0) / runs.length > 16) out.push("Treinos muito longos: considere mais um dia");
+      return out;
+    }
+
+    const entries = w => state.plan[w].days.map((d, i) => ({ d, f: (state.fb || {})[`${w}-${i}`], w, i })).filter(x => x.f);
+    const external = f => f.why === "Falta de tempo" || f.why === "Clima";
+    const over = x => !external(x.f) && (x.f.resp === "Acima do limite" || (x.f.done !== "Completo" && x.f.why === "Cansaço") || (!HARD.includes(x.d.type) && x.f.rpe >= 8));
+
+    function suggestions(w) {
+      const out = [], here = entries(w), next = state.plan[w + 1];
+      const scale = factor => next.days.forEach(d => { if (WORKOUT_TYPES[d.type].isRun && d.type !== "prova") d.km = Math.round(d.km * factor * 2) / 2; });
+      const nextKm = next ? getWeekVolume(next) : 0;
+      const pain = here.find(x => x.f.why === "Dor");
+      if (pain) out.push({
+        key: `dor-${w}`,
+        text: "Dor relatada: trocar os treinos fortes seguintes (esta e a próxima semana) por rodagem. Só correr sem dor; se persistir, encaminhar para avaliação profissional.",
+        run: () => [w, w + 1].forEach(n => state.plan[n]?.days.forEach((d, i) => { if ((n > w || i > pain.i) && HARD.includes(d.type)) d.type = "rodagem"; }))
+      });
+      const bad = here.filter(over).length;
+      if (next && bad >= 2) {
+        const again = w > 0 && entries(w - 1).filter(over).length >= 2, cut = again ? 0.8 : 0.88;
+        out.push({ key: `vol-${w}`, text: `${again ? "Segunda semana seguida acima do limite: descarga" : "Reduzir o volume"}. Semana ${w + 2}: ${nextKm.toFixed(1)} → ~${(nextKm * cut).toFixed(1)} km`, run: () => scale(cut) });
+      } else if (next && here.filter(x => x.f.resp === "Exigente").length >= 2 && nextKm > getWeekVolume(state.plan[w])) {
+        const f = getWeekVolume(state.plan[w]) / nextKm;
+        out.push({ key: `hold-${w}`, text: `Não subir o volume. Semana ${w + 2}: ${nextKm.toFixed(1)} → ~${(nextKm * f).toFixed(1)} km`, run: () => scale(f) });
+      }
+      const hard = Array.from({ length: w + 1 }, (_, n) => entries(n)).flat().filter(x => HARD.includes(x.d.type) && !external(x.f) && x.f.why !== "Dor").slice(-3);
+      const slow = hard.filter(over).length >= 2;
+      const fast = hard.length === 3 && hard.every(x => x.f.done === "Completo" && x.f.resp === "Adequado" && x.f.rpe <= 6);
+      if (next && (slow || fast)) out.push({
+        key: `ritmo-${w}`,
+        text: `${slow ? "Aliviar" : "Acelerar"} os ritmos em 4 s/km a partir da semana ${w + 2}`,
+        run: () => (state.paceAdj = state.paceAdj || []).push({ from: w + 1, sec: slow ? 4 : -4 })
+      });
+      return out.filter(o => !(state.done || {})[o.key]);
+    }
+
+    function renderMacroBars() {
+      const container = document.getElementById("macro-bars");
+      if (!state.plan.length) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Configure o plano na aba Configurar para gerar o macrociclo.</p>`;
+        return;
+      }
+
+      const vols = state.plan.map(getWeekVolume);
+      const maxVol = Math.max(...vols, 10);
+
+      container.innerHTML = state.plan.map((wk, idx) => {
+        const vol = vols[idx];
+        const h = Math.max(14, Math.round((vol / maxVol) * 105));
+        return `
+          <div class="macro-col ${wk.phaseClass} ${wk.isDeload ? "is-deload" : ""} ${idx === state.selectedWeek ? "selected" : ""}" data-week="${idx}">
+            <div class="macro-km">${vol.toFixed(0)}k</div>
+            <div class="macro-bar" style="height:${h}px;"></div>
+            <div class="macro-wk">S${wk.week}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".macro-col").forEach(el => {
+        el.addEventListener("click", () => {
+          state.selectedWeek = Number(el.dataset.week);
+          renderMacroBars();
+          renderWeekEditor();
+        });
+      });
+    }
+
+    function renderWeekEditor() {
+      const w = state.selectedWeek;
+      const wk = state.plan[w];
+      if (!wk) return;
+      const total = getWeekVolume(wk);
+      document.getElementById("week-title").textContent = `Semana ${wk.week} de ${state.plan.length}`;
+      document.getElementById("week-phase-tag").textContent = wk.isDeload ? `${wk.phase} • Descarga` : wk.phase;
+      document.getElementById("week-total-km").textContent = `${total.toFixed(1)} km`;
+
+      const zk = [0, 0, 0, 0, 0];
+      wk.days.forEach(d => {
+        const m = WORKOUT_TYPES[d.type];
+        if (!m.isRun) return;
+        const p = split(d, total);
+        zk[m.zone] += p.main;
+        zk[1] += p.easy;
+      });
+      document.getElementById("week-zones").innerHTML =
+        `<div class="zbar">${zk.map((k, i) => `<div style="flex:${k};background:${COLORS[i]}"></div>`).join("")}</div>
+         <div class="legend" style="margin:0 0 12px">${zk.map((k, i) => k && total ? `<span class="legend-item"><span class="dot" style="background:${COLORS[i]}"></span>Z${i + 1} ${Math.round(k / total * 100)}%</span>` : "").join("")}</div>`;
+
+      const list = document.getElementById("week-days-list");
+      list.innerHTML = wk.days.map((d, i) => {
+        const m = WORKOUT_TYPES[d.type];
+        const opts = Object.entries(WORKOUT_TYPES).map(([k, v]) => `<option value="${k}" ${d.type === k ? "selected" : ""}>${v.label}</option>`).join("");
+        const key = `${w}-${i}`, f = (state.fb || {})[key];
+        const pick = (k, label) => `<label>${label}<select data-f="${k}">${OPTS[k].map(o => `<option ${f?.[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>`;
+        const icuBtns = m.isRun ? `
+          <div class="wk-actions">
+            <button type="button" class="btn btn-dark btn-sm" data-zwo="${i}">📥 .ZWO (Intervals.icu)</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-icutxt="${i}">📋 Texto Intervals</button>
+          </div>` : "";
+        const fbHtml = m.isRun ? `
+          <div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--border);">
+            <strong style="grid-column:1/-1">Feedback do atleta ${f ? "✓" : ""}</strong>
+            ${pick("done", "Realizado")}
+            ${pick("resp", "Resposta ao treino")}
+            <label>Esforço (1 a 10)<select data-f="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option ${(f?.rpe || 5) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+            ${pick("why", "O que pesou")}
+            <button type="button" class="btn btn-primary btn-sm" data-save-fb="${i}" style="grid-column:1/-1">Salvar feedback</button>
+          </div>` : "";
+
+        return `<details class="wk ${m.isRun || d.type === "forca" ? "" : "off"}" data-day="${i}" ${openDay === i ? "open" : ""} style="border-left-color:${m.isRun ? COLORS[m.zone] : "#A1A1AA"}">
+          <summary><b>${dl(w, i)}</b><span>${m.label}${f ? " ✓" : ""}</span><strong>${m.isRun ? d.km + " km" : ""}</strong></summary>
+          <div class="wk-body">
+            <p style="white-space:pre-line">${describe(d, total)}</p>
+            <select data-type="${i}">${opts}</select>
+            <input type="number" data-km="${i}" value="${d.km}" min="0" max="60" step="0.1" ${m.isRun ? "" : "disabled"} />
+            ${icuBtns}
+            ${fbHtml}
+          </div>
+        </details>`;
+      }).join("");
+
+      const redraw = () => { renderMacroBars(); renderWeekEditor(); renderSummary(); saveState(); };
+
+      list.querySelectorAll("details").forEach(el => {
+        const i = Number(el.dataset.day);
+        el.querySelector("summary").addEventListener("click", () => { openDay = el.open ? -1 : i; });
+        el.querySelector(`[data-type="${i}"]`).addEventListener("change", e => {
+          const d = wk.days[i];
+          d.type = e.target.value;
+          if (!WORKOUT_TYPES[d.type].isRun) d.km = 0;
+          else if (!d.km) d.km = 6;
+          openDay = i; redraw();
+        });
+        el.querySelector(`[data-km="${i}"]`).addEventListener("change", e => {
+          wk.days[i].km = Math.max(0, Number(e.target.value || 0));
+          openDay = i; redraw();
+        });
+        const zwoBtn = el.querySelector(`[data-zwo="${i}"]`);
+        if (zwoBtn) zwoBtn.onclick = () => exportDayZWO(w, i);
+        const icuTxtBtn = el.querySelector(`[data-icutxt="${i}"]`);
+        if (icuTxtBtn) icuTxtBtn.onclick = () => copyText(buildIntervalsTextForDay(w, i), "Texto Intervals.icu copiado!");
+        const fbBtn = el.querySelector(`[data-save-fb="${i}"]`);
+        if (fbBtn) fbBtn.onclick = () => {
+          const v = k => el.querySelector(`[data-f="${k}"]`).value;
+          state.fb[`${w}-${i}`] = { done: v("done"), resp: v("resp"), rpe: Number(v("rpe")), why: v("why") };
+          openDay = i;
+          saveState();
+          renderWeekEditor();
+          showToast("Feedback salvo!");
+        };
+      });
+
+      const longs = state.plan.map(x => Math.max(0, ...x.days.filter(d => d.type === "longao").map(d => Number(d.km))));
+      const top = Math.max(...longs, 1);
+      const longWrap = document.getElementById("long-chart");
+      longWrap.innerHTML = `<div class="chart-t">Longão por semana (km)</div>
+        <div class="macro-bars">${longs.map((k, i) => `<div class="macro-col phase-base ${i === w ? "selected" : ""}" data-lweek="${i}"><div class="macro-km">${k ? Math.round(k) : ""}</div><div class="macro-bar" style="height:${Math.max(8, Math.round(k / top * 90))}px;background:var(--z2)"></div><div class="macro-wk">S${i + 1}</div></div>`).join("")}</div>`;
+      longWrap.querySelectorAll("[data-lweek]").forEach(el => {
+        el.onclick = () => { state.selectedWeek = Number(el.dataset.lweek); renderMacroBars(); renderWeekEditor(); };
+      });
+
+      document.getElementById("wk-note").value = (state.notes || {})[wk.week] || "";
+      const warnList = review(w);
+      document.getElementById("wk-warn").innerHTML = warnList.length
+        ? `<p style="background:var(--yellow-dim);padding:10px;border-radius:10px;"><strong>Revisar antes de enviar</strong><br>⚠️ ${warnList.join("<br>⚠️ ")}</p>`
+        : "";
+
+      const box = document.getElementById("sug");
+      const sugList = suggestions(w);
+      box.innerHTML = sugList.map((o, n) => `<div class="card" style="border:2px solid var(--yellow);margin-bottom:10px;">
+        <strong>Sugestão de ajuste</strong><p style="margin:4px 0 8px;">${o.text}</p>
+        <button type="button" class="btn btn-primary btn-sm" data-ok="${n}">Aplicar</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-no="${n}">Ignorar</button></div>`).join("")
+        + (state.undo.length ? '<div style="margin-bottom:10px;"><button type="button" class="btn btn-secondary btn-sm" id="undo">Desfazer último ajuste</button></div>' : "");
+
+      const after = () => { saveState(); renderMacroBars(); renderWeekEditor(); renderSummary(); };
+      box.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => {
+        const o = sugList[b.dataset.ok];
+        state.undo.push(JSON.stringify({ plan: state.plan, paceAdj: state.paceAdj || [], key: o.key }));
+        state.undo = state.undo.slice(-5);
+        o.run();
+        state.done[o.key] = true;
+        after();
+      });
+      box.querySelectorAll("[data-no]").forEach(b => b.onclick = () => { state.done[sugList[b.dataset.no].key] = true; after(); });
+      const u = document.getElementById("undo");
+      if (u) u.onclick = () => {
+        const x = JSON.parse(state.undo.pop());
+        state.plan = x.plan;
+        state.paceAdj = x.paceAdj;
+        delete state.done[x.key];
+        after();
+      };
+    }
+
+    function renderSummary() {
+      document.getElementById("sum-name").textContent = state.athleteName || "Atleta Plano Corre";
+      document.getElementById("sum-goal").textContent = `Objetivo: ${state.goalKm} km • ${state.totalWeeks} semanas`;
+      document.getElementById("sum-vdot").textContent = state.vdot.toFixed(1);
+      document.getElementById("sum-level").textContent = classifyVDOT(state.vdot, state.gender);
+
+      document.getElementById("sum-zones").innerHTML = state.zones.map(z => `
+        <tr>
+          <td><span class="zone-badge" style="background:${z.color};">${z.code}</span></td>
+          <td>${z.name}</td>
+          <td class="pace-val">${z.range}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("sum-preds").innerHTML = state.predictions.map(p => `
+        <tr>
+          <td><strong>${p.label}</strong></td>
+          <td style="color: var(--text); font-weight:800;">${p.time}</td>
+          <td class="pace-val">${p.pace}</td>
+        </tr>
+      `).join("");
+
+      const phases = [...new Set(state.plan.map(w => w.phase))];
+      document.getElementById("sum-weeks").innerHTML = phases.map((ph, n) => {
+        const wks = state.plan.filter(w => w.phase === ph);
+        return `<details class="ph" ${n === 0 ? "open" : ""}><summary><strong>${ph}</strong><span>S${wks[0].week} a S${wks[wks.length - 1].week}</span></summary>
+          ${wks.map(w => `<div class="swk"><strong>S${w.week}: ${getWeekVolume(w).toFixed(1)} km${w.isDeload ? " (descarga)" : ""}</strong>
+            <div class="chips">${w.days.map((d, i) => WORKOUT_TYPES[d.type].isRun ? `<i style="border-color:${COLORS[WORKOUT_TYPES[d.type].zone]}">${DAYS[i]} ${WORKOUT_TYPES[d.type].label.split(" ")[0]} ${d.km}</i>` : "").join("")}</div></div>`).join("")}
+        </details>`;
+      }).join("");
+    }
+
+    /* ---------- EXPORTAÇÃO INTERVALS.ICU (.ZWO E TEXTO) ---------- */
+    function xmlEsc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function buildIntervalsTextForDay(wIdx, dIdx) {
+      const wk = state.plan[wIdx];
+      const d = wk.days[dIdx];
+      const m = WORKOUT_TYPES[d.type];
+      if (!m || !m.isRun) return "";
+      const total = getWeekVolume(wk);
+      const zCode = `Z${m.zone + 1}`;
+      const p = split(d, total);
+      const lines = [];
+
+      if (d.type === "prova") {
+        lines.push(`Prova ${d.km} km`);
+        lines.push(`- ${d.km}km Z4 Pace`);
+        return lines.join("\n");
+      }
+
+      if (!p.easy) {
+        lines.push(`${nameOf(d)}`);
+        lines.push(`- ${d.km}km ${zCode} Pace`);
+        return lines.join("\n");
+      }
+
+      const wu = r1(p.easy / 2);
+      const cd = r1(p.easy - wu);
+      if (wu > 0) {
+        lines.push("Aquecimento");
+        lines.push(`- ${wu}km Z2 Pace`);
+        lines.push("");
+      }
+
+      if (p.reps > 0) {
+        const restMin = Math.round(p.restSec / 60);
+        lines.push(`Principal ${p.reps}x`);
+        lines.push(`- ${p.repMeters}m ${zCode} Pace`);
+        lines.push(`- ${restMin}m Z1 Pace`);
+      } else {
+        lines.push("Principal");
+        lines.push(`- ${p.main}km ${zCode} Pace`);
+      }
+
+      if (cd > 0) {
+        lines.push("");
+        lines.push("Desaquecimento");
+        lines.push(`- ${cd}km Z2 Pace`);
+      }
+      return lines.join("\n");
+    }
+
+    function buildZWOForDay(wIdx, dIdx) {
+      const wk = state.plan[wIdx];
+      const d = wk.days[dIdx];
+      const m = WORKOUT_TYPES[d.type];
+      const total = getWeekVolume(wk);
+      const threshSec = zoneFor(d, 3).midSec; // Z4 threshold pace (1.00)
+      const zTarget = zoneFor(d, m.zone);
+      const zEasy = zoneFor(d, 1);
+      const zRec = zoneFor(d, 0);
+
+      const relPower = sec => Math.max(0.55, Math.min(1.20, Number((threshSec / sec).toFixed(2))));
+      const pMain = relPower(zTarget.midSec);
+      const pEasy = relPower(zEasy.midSec);
+      const pRec = relPower(zRec.midSec);
+
+      const p = split(d, total);
+      const steps = [];
+
+      if (!p.easy || d.type === "prova") {
+        const dur = Math.max(60, Math.round(Number(d.km || 1) * zTarget.midSec));
+        steps.push(`    <SteadyState Duration="${dur}" Power="${pMain}" pace="0"/>`);
+      } else {
+        const wuKm = r1(p.easy / 2);
+        const cdKm = r1(p.easy - wuKm);
+        if (wuKm > 0) {
+          const wuDur = Math.max(60, Math.round(wuKm * zEasy.midSec));
+          steps.push(`    <Warmup Duration="${wuDur}" PowerLow="${Math.max(0.55, (pEasy - 0.05).toFixed(2))}" PowerHigh="${pEasy}" pace="0"/>`);
+        }
+        if (p.reps > 0) {
+          const onDur = Math.max(30, Math.round((p.repMeters / 1000) * zTarget.midSec));
+          steps.push(`    <IntervalsT Repeat="${p.reps}" OnDuration="${onDur}" OffDuration="${p.restSec}" OnPower="${pMain}" OffPower="${pRec}" pace="0"/>`);
+        } else {
+          const mainDur = Math.max(60, Math.round(p.main * zTarget.midSec));
+          steps.push(`    <SteadyState Duration="${mainDur}" Power="${pMain}" pace="0"/>`);
+        }
+        if (cdKm > 0) {
+          const cdDur = Math.max(60, Math.round(cdKm * zEasy.midSec));
+          steps.push(`    <Cooldown Duration="${cdDur}" PowerLow="${pEasy}" PowerHigh="${Math.max(0.55, (pEasy - 0.06).toFixed(2))}" pace="0"/>`);
+        }
+      }
+
+      const dateTag = isoForDay(wIdx, dIdx);
+      const title = `S${wk.week} ${dl(wIdx, dIdx)} - ${nameOf(d)} ${d.km}km`;
+      const desc = `${state.athleteName} | ${short(d, total)} | ${[state.coach, state.handle].filter(Boolean).join(" ")}`;
+
+      return {
+        filename: `${dateTag ? dateTag + "-" : ""}s${wk.week}-${slugify(DAYS[dIdx])}-${slugify(nameOf(d))}.zwo`,
+        xml: `<?xml version="1.0" encoding="UTF-8"?>\n<workout_file>\n  <author>${xmlEsc(state.coach || "Plano Corre")}</author>\n  <name>${xmlEsc(title)}</name>\n  <description>${xmlEsc(desc)}</description>\n  <sportType>run</sportType>\n  <tags/>\n  <workout>\n${steps.join("\n")}\n  </workout>\n</workout_file>\n`
+      };
+    }
+
+    async function downloadOrShareFile(blob, filename, shareTitle) {
+      const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: shareTitle || filename });
+          return true;
+        } catch (e) {
+          if (e.name === "AbortError") return false;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      return true;
+    }
+
+    async function exportDayZWO(wIdx, dIdx) {
+      const { filename, xml } = buildZWOForDay(wIdx, dIdx);
+      const blob = new Blob([xml], { type: "application/xml" });
+      const ok = await downloadOrShareFile(blob, filename, "Treino Intervals.icu (.zwo)");
+      if (ok) showToast(`Arquivo ${filename} gerado!`);
+    }
+
+    let icuScope = "week"; // "week" | "month" | "all"
+    const ICU_KEY_STORE = "plano_corre_icu_apikey";
+
+    function getIcuWeekIndices(scope = icuScope) {
+      if (!state.plan || !state.plan.length) return [];
+      const cur = state.selectedWeek || 0;
+      if (scope === "week") return [cur];
+      if (scope === "month") {
+        const end = Math.min(state.plan.length, cur + 4);
+        const arr = [];
+        for (let i = cur; i < end; i++) arr.push(i);
+        return arr;
+      }
+      return state.plan.map((_, i) => i);
+    }
+
+    function ensurePlanStartDate() {
+      if (!state.startDate) {
+        state.startDate = isoD(monday(new Date(Date.now() + 6 * 864e5)));
+        const stEl = document.getElementById("cfg-start");
+        if (stEl) stEl.value = state.startDate;
+        saveState();
+      }
+      return state.startDate;
+    }
+
+    function collectIcuWorkouts(scope = icuScope) {
+      ensurePlanStartDate();
+      const idxs = getIcuWeekIndices(scope);
+      const items = [];
+      idxs.forEach(wIdx => {
+        const wk = state.plan[wIdx];
+        if (!wk) return;
+        wk.days.forEach((d, dIdx) => {
+          if (!WORKOUT_TYPES[d.type]?.isRun) return;
+          items.push({
+            wIdx,
+            dIdx,
+            wk,
+            d,
+            iso: isoForDay(wIdx, dIdx),
+            title: `S${wk.week} ${nameOf(d)} ${d.km}km`,
+            text: buildIntervalsTextForDay(wIdx, dIdx)
+          });
+        });
+      });
+      return { idxs, items };
+    }
+
+    function buildIntervalsScopeText(scope = icuScope) {
+      const { idxs, items } = collectIcuWorkouts(scope);
+      if (!items.length) return "";
+      const scopeLabel = scope === "week"
+        ? `Semana ${idxs[0] + 1}`
+        : scope === "month"
+          ? `Semanas ${idxs[0] + 1} a ${idxs[idxs.length - 1] + 1}`
+          : `Planilha completa (${state.plan.length} semanas)`;
+      const out = [
+        `# PLANO CORRE - INTERVALS.ICU`,
+        `# Atleta: ${state.athleteName} | ${scopeLabel}`,
+        ``
+      ];
+      items.forEach(it => {
+        out.push(`=== S${it.wk.week} ${dl(it.wIdx, it.dIdx)} (${it.iso}) - ${nameOf(it.d)} (${it.d.km} km) ===`);
+        out.push(it.text);
+        out.push("");
+      });
+      return out.join("\n");
+    }
+
+    /* Gerador de ZIP padrão (sem compressão, 100% offline/nativo) */
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipBlob(files) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      files.forEach(f => {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = enc.encode(f.content);
+        const crc = crc32(dataBytes);
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8
+        lv.setUint16(8, 0, true);      // Store (no compression)
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, dataBytes);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        centralParts.push(ch);
+        offset += lh.length + dataBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+    }
+
+    async function downloadIcuZip() {
+      const { idxs, items } = collectIcuWorkouts(icuScope);
+      if (!items.length) { showToast("Nenhum treino de corrida neste período."); return; }
+      const files = items.map(it => {
+        const z = buildZWOForDay(it.wIdx, it.dIdx);
+        return { name: z.filename, content: z.xml };
+      });
+      const blob = buildZipBlob(files);
+      const tag = icuScope === "week" ? `s${idxs[0] + 1}` : (icuScope === "month" ? `s${idxs[0] + 1}-a-s${idxs[idxs.length - 1] + 1}` : "planilha-completa");
+      const fname = `plano-corre-${slugify(state.athleteName)}-${tag}-zwo.zip`;
+      const ok = await downloadOrShareFile(blob, fname, `Treinos .ZWO (${files.length} arquivos)`);
+      if (ok) showToast(`Pacote .ZIP com ${files.length} treinos gerado!`);
+    }
+
+    async function pushToIntervalsAPI() {
+      const statusEl = document.getElementById("icu-api-status");
+      const btn = document.getElementById("icu-push-api");
+      const apiKey = (document.getElementById("icu-api-key").value || "").trim();
+      const athleteId = (document.getElementById("icu-athlete-id").value || "0").trim() || "0";
+
+      if (!apiKey) {
+        statusEl.className = "icu-status err";
+        statusEl.textContent = "Informe sua API Key do Intervals.icu.";
+        return;
+      }
+
+      try { localStorage.setItem(ICU_KEY_STORE, apiKey); } catch (e) {}
+      state.icuAthleteId = athleteId;
+      saveState();
+
+      const { items } = collectIcuWorkouts(icuScope);
+      if (!items.length) {
+        statusEl.className = "icu-status err";
+        statusEl.textContent = "Nenhum treino de corrida neste período.";
+        return;
+      }
+
+      const payload = items.map(it => ({
+        category: "WORKOUT",
+        start_date_local: `${it.iso}T00:00:00`,
+        type: "Run",
+        name: it.title,
+        description: it.text,
+        external_id: `planocorre-${slugify(state.athleteName)}-${it.iso}-w${it.wk.week}-d${it.dIdx}`
+      }));
+
+      btn.disabled = true;
+      statusEl.className = "icu-status";
+      statusEl.textContent = `Enviando ${payload.length} treinos para o Intervals.icu...`;
+
+      try {
+        const res = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(athleteId)}/events/bulk?upsert=true`, {
+          method: "POST",
+          headers: {
+            "Authorization": "Basic " + btoa("API_KEY:" + apiKey),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => "");
+          throw new Error(res.status === 401 || res.status === 403
+            ? "API Key ou ID do atleta sem permissão (verifique em Developer Settings)."
+            : `Erro ${res.status}: ${errTxt.slice(0, 120)}`);
+        }
+        statusEl.className = "icu-status ok";
+        statusEl.textContent = `✅ ${payload.length} treinos enviados para o calendário do Intervals.icu!`;
+        showToast(`${payload.length} treinos enviados pro Intervals.icu!`);
+      } catch (err) {
+        statusEl.className = "icu-status err";
+        statusEl.textContent = err.message || "Falha ao conectar com o Intervals.icu.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function updateIcuScopeUI() {
+      document.querySelectorAll(".icu-scope-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.scope === icuScope);
+      });
+      const { idxs, items } = collectIcuWorkouts(icuScope);
+      const sumEl = document.getElementById("icu-scope-summary");
+      if (!items.length) {
+        sumEl.textContent = "Nenhum treino de corrida encontrado neste período.";
+      } else {
+        const firstDt = items[0].iso.split("-").reverse().join("/");
+        const lastDt = items[items.length - 1].iso.split("-").reverse().join("/");
+        const rangeLbl = idxs.length === 1
+          ? `Semana ${idxs[0] + 1}`
+          : `Semanas ${idxs[0] + 1} a ${idxs[idxs.length - 1] + 1}`;
+        sumEl.innerHTML = `<strong>${rangeLbl}</strong> · ${items.length} treinos de corrida (${firstDt} a ${lastDt})`;
+      }
+    }
+
+    function openIntervalsModal() {
+      const wIdx = state.selectedWeek;
+      const wk = state.plan[wIdx];
+      if (!wk) return;
+      document.getElementById("icu-modal-title").textContent = `Intervals.icu — ${state.athleteName}`;
+      try {
+        document.getElementById("icu-api-key").value = localStorage.getItem(ICU_KEY_STORE) || "";
+      } catch (e) {}
+      document.getElementById("icu-athlete-id").value = state.icuAthleteId || "0";
+      document.getElementById("icu-api-status").textContent = "";
+      document.getElementById("icu-api-status").className = "icu-status";
+
+      updateIcuScopeUI();
+
+      const total = getWeekVolume(wk);
+      const runs = wk.days.map((d, i) => ({ d, i })).filter(x => WORKOUT_TYPES[x.d.type].isRun);
+      const list = document.getElementById("icu-days-list");
+      if (!runs.length) {
+        list.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Nenhum treino de corrida nesta semana.</p>`;
+      } else {
+        list.innerHTML = runs.map(({ d, i }) => `
+          <div class="icu-day-row">
+            <div class="icu-day-info">
+              <strong>${dl(wIdx, i)} · ${nameOf(d)} (${d.km} km)</strong>
+              <span>${short(d, total)}</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-dark btn-sm" data-m-zwo="${i}">📥 .ZWO</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-m-txt="${i}">📋 Texto</button>
+            </div>
+          </div>
+        `).join("");
+        list.querySelectorAll("[data-m-zwo]").forEach(b => b.onclick = () => exportDayZWO(wIdx, Number(b.dataset.mZwo)));
+        list.querySelectorAll("[data-m-txt]").forEach(b => b.onclick = () => copyText(buildIntervalsTextForDay(wIdx, Number(b.dataset.mTxt)), "Texto do treino copiado!"));
+      }
+      document.getElementById("icu-modal").classList.add("open");
+    }
+
+    /* ---------- GERADOR DE PDF NATIVO (FUNCIONA NO IPHONE/PWA E OFFLINE) ---------- */
+    function pdfEncodeWinAnsi(str) {
+      const clean = String(str ?? "")
+        .replace(/₂/g, "2")
+        .replace(/[–—]/g, "-")
+        .replace(/×/g, "x")
+        .replace(/•/g, "·")
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'");
+      let out = "";
+      for (let i = 0; i < clean.length; i++) {
+        const code = clean.charCodeAt(i);
+        if (code === 40 || code === 41 || code === 92) {
+          out += "\\" + clean[i];
+        } else if (code >= 32 && code <= 126) {
+          out += clean[i];
+        } else if (code >= 160 && code <= 255) {
+          out += "\\" + code.toString(8).padStart(3, "0");
+        }
+      }
+      return out;
+    }
+
+    function wrapPdfText(text, maxChars) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        if (!cur) { cur = w; }
+        else if ((cur + " " + w).length <= maxChars) { cur += " " + w; }
+        else { lines.push(cur); cur = w; }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [""];
+    }
+
+    function buildAthletePdfBlob() {
+      const W = 595.28, H = 841.89, M = 38;
+      const pages = [];
+      let cmds = [];
+      let y = H - M;
+
+      const pushPage = () => {
+        if (cmds.length) pages.push(cmds.join("\n"));
+        cmds = [];
+        y = H - M;
+      };
+
+      const ensureSpace = need => {
+        if (y - need < 52) pushPage();
+      };
+
+      const fillRect = (x, yy, w, h, r, g, b) => {
+        cmds.push(`q ${r} ${g} ${b} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f Q`);
+      };
+
+      const drawLine = (x1, y1, x2, y2, gray = 0.85, lw = 0.6) => {
+        cmds.push(`q ${lw} w ${gray} G ${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S Q`);
+      };
+
+      const drawText = (txt, x, yy, size = 10, bold = false, r = 0.08, g = 0.08, b = 0.1) => {
+        cmds.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${r} ${g} ${b} rg 1 0 0 1 ${x.toFixed(1)} ${yy.toFixed(1)} Tm (${pdfEncodeWinAnsi(txt)}) Tj ET`);
+      };
+
+      // Cabeçalho principal
+      fillRect(0, H - 72, W, 72, 1, 0.83, 0);
+      drawText("PLANO CORRE - FICHA DO ATLETA", M, H - 30, 15, true, 0.05, 0.05, 0.05);
+      const sign = [state.coach, state.handle].filter(Boolean).join(" · ");
+      if (sign) drawText(sign, M, H - 48, 10, false, 0.12, 0.12, 0.12);
+      drawText(`VDOT ${state.vdot.toFixed(1)} (${classifyVDOT(state.vdot, state.gender)})`, W - M - 155, H - 34, 11, true, 0.05, 0.05, 0.05);
+
+      y = H - 96;
+      drawText(state.athleteName || "Atleta Plano Corre", M, y, 17, true);
+      y -= 18;
+      drawText(`Objetivo: ${state.goalKm} km · ${state.plan.length} semanas${state.startDate ? " · Inicio: " + state.startDate.split("-").reverse().join("/") : ""}`, M, y, 10, false, 0.35, 0.35, 0.38);
+      y -= 18;
+
+      // Bloco Zonas & Previsões lado a lado
+      const col2X = M + 275;
+      const startTblY = y;
+      drawText("ZONAS DE TREINO (POR KM)", M, y, 10, true);
+      drawText("PREVISAO DE PROVAS", col2X, y, 10, true);
+      y -= 6;
+      drawLine(M, y, M + 255, y, 0.7, 0.8);
+      drawLine(col2X, y, W - M, y, 0.7, 0.8);
+      y -= 14;
+
+      let yLeft = y, yRight = y;
+      state.zones.forEach(z => {
+        drawText(`${z.code}  ${z.name}`, M, yLeft, 9, true);
+        drawText(`${z.range} /km`, M + 150, yLeft, 9, false);
+        yLeft -= 14;
+      });
+      state.predictions.forEach(p => {
+        drawText(p.label, col2X, yRight, 9, true);
+        drawText(`${p.time} (${p.pace})`, col2X + 108, yRight, 9, false);
+        yRight -= 14;
+      });
+
+      y = Math.min(yLeft, yRight) - 10;
+
+      // Semanas da periodização
+      state.plan.forEach((wk, wIdx) => {
+        const total = getWeekVolume(wk);
+        const activeDays = wk.days.map((d, i) => ({ d, i })).filter(x => x.d.type !== "descanso");
+        const note = (state.notes || {})[wk.week] || "";
+        const estHeight = 32 + activeDays.length * 16 + (note ? 18 : 0);
+        ensureSpace(Math.min(estHeight, 130));
+
+        // Faixa da semana
+        fillRect(M, y - 16, W - 2 * M, 20, 0.95, 0.95, 0.96);
+        fillRect(M, y - 16, 4, 20, 1, 0.83, 0);
+        const wkHead = `Semana ${wk.week} · ${wk.phase}${wk.isDeload ? " (Descarga)" : ""}`;
+        drawText(wkHead, M + 10, y - 10, 10, true);
+        drawText(`${total.toFixed(1)} km`, W - M - 46, y - 10, 10, true);
+        y -= 28;
+
+        activeDays.forEach(({ d, i }) => {
+          const detail = short(d, total);
+          const wrapped = wrapPdfText(detail, 54);
+          ensureSpace(wrapped.length * 12 + 6);
+          drawText(dl(wIdx, i), M + 2, y, 8.8, true);
+          drawText(nameOf(d), M + 66, y, 8.8, false);
+          if (d.km) drawText(`${d.km} km`, M + 178, y, 8.8, true);
+          wrapped.forEach((ln, li) => {
+            drawText(ln, M + 226, y - li * 11.5, 8.5, false, 0.25, 0.25, 0.28);
+          });
+          y -= Math.max(14, wrapped.length * 11.5 + 3);
+          drawLine(M, y + 4, W - M, y + 4, 0.92, 0.4);
+        });
+
+        if (note) {
+          const nLines = wrapPdfText(`Obs.: ${note}`, 92);
+          ensureSpace(nLines.length * 11 + 8);
+          nLines.forEach(ln => {
+            drawText(ln, M + 4, y, 8.5, false, 0.35, 0.35, 0.38);
+            y -= 11;
+          });
+        }
+        y -= 10;
+      });
+
+      pushPage();
+
+      // Monta o arquivo PDF 1.4
+      const totalPages = pages.length;
+      const objects = [];
+      const addObj = body => { objects.push(body); return objects.length; };
+
+      const fontRegularId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+      const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+      const pagesId = addObj(""); // placeholder
+
+      const pageIds = pages.map((content, idx) => {
+        const footer = `\nBT /F1 8 Tf 0.45 0.45 0.48 rg 1 0 0 1 ${M} 24 Tm (Plano Corre · Pagina ${idx + 1} de ${totalPages}) Tj ET`;
+        const stream = content + footer;
+        const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+        return addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+      });
+
+      objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => id + " 0 R").join(" ")}] /Count ${pageIds.length} >>`;
+      const catalogId = addObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      objects.forEach((body, idx) => {
+        offsets.push(pdf.length);
+        pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+      });
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+      return new Blob([bytes], { type: "application/pdf" });
+    }
+
+    async function exportAthletePDF() {
+      try {
+        const blob = buildAthletePdfBlob();
+        const filename = `plano-corre-${slugify(state.athleteName)}.pdf`;
+        const ok = await downloadOrShareFile(blob, filename, `Plano Corre — ${state.athleteName}`);
+        if (ok) showToast("PDF do atleta gerado!");
+      } catch (e) {
+        showToast("Erro ao gerar PDF. Tente usar Imprimir.");
+      }
+    }
+
+    function buildPrint() {
+      document.getElementById("print").innerHTML = `
+        <h1>${esc(state.athleteName)}</h1>
+        <div><strong>${esc([state.coach, state.handle].filter(Boolean).join(" · "))}</strong></div>
+        <div>${state.goalKm} km em ${state.plan.length} semanas · VDOT ${state.vdot.toFixed(1)}</div>
+        <section><h2>Zonas de ritmo (por km)</h2><table>${state.zones.map((z, i) => `<tr><td>Z${i + 1}</td><td colspan="3">${z.range}</td></tr>`).join("")}</table></section>
+        ${state.plan.map(w => {
+          const t = getWeekVolume(w);
+          return `<section><h2>Semana ${w.week} · ${w.phase}${w.isDeload ? " (descarga)" : ""} · ${t.toFixed(1)} km</h2><table>
+          ${(state.notes || {})[w.week] ? `<tr><td>Obs.</td><td colspan="3">${esc(state.notes[w.week])}</td></tr>` : ""}${w.days.map((d, i) => d.type === "descanso" ? "" : `<tr><td>${dl(w.week - 1, i)}</td><td>${nameOf(d)}</td><td>${d.km ? d.km + " km" : ""}</td><td>${short(d, t)}</td></tr>`).join("")}</table></section>`;
+        }).join("")}`;
+    }
+    window.addEventListener("beforeprint", buildPrint);
+
+    /* ---------- WHATSAPP & RESUMO ---------- */
+    function copyWeekWhatsApp() {
+      const wk = state.plan[state.selectedWeek];
+      if (!wk) return;
+      const t = getWeekVolume(wk);
+      const lines = [`*${state.athleteName}*`, `*Semana ${wk.week} de ${state.plan.length}* · ${wk.phase}${wk.isDeload ? " (descarga)" : ""}`, `Volume: ${t.toFixed(1)} km`];
+      wk.days.forEach((d, i) => {
+        if (d.type === "descanso") return;
+        lines.push("", `*${dl(wk.week - 1, i)} · ${nameOf(d)}${d.km ? ` · ${d.km} km` : ""}*`);
+        if (d.type !== "forca") lines.push(short(d, t));
+      });
+      lines.push("", "_Demais dias: descanso._");
+      const note = (state.notes || {})[wk.week];
+      if (note) lines.push("", `Obs.: ${note}`);
+      const sign = [state.coach, state.handle].filter(Boolean).join(" · ");
+      if (sign) lines.push("", sign);
+      copyText(lines.join("\n"), "Semana copiada para o WhatsApp!");
+    }
+
+    function copyFullSummary() {
+      const lines = [
+        `⚡ *PLANO CORRE — RESUMO DO ATLETA*`,
+        `👤 *Atleta:* ${state.athleteName}`,
+        `🎯 *Objetivo:* ${state.goalKm} km (${state.totalWeeks} semanas)`,
+        `📊 *VO₂máx / VDOT:* ${state.vdot.toFixed(1)} (${classifyVDOT(state.vdot, state.gender)})`,
+        ``,
+        `*ZONAS DE TREINO:*`,
+        ...state.zones.map(z => `• ${z.code} (${z.name}): ${z.range} /km`),
+        ``,
+        `*PREVISÃO DE PROVAS:*`,
+        ...state.predictions.map(p => `• ${p.label}: ${p.time} (${p.pace})`)
+      ];
+      copyText(lines.join("\n"), "Resumo completo copiado!");
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(msg);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- CONFIGURAÇÃO UI ---------- */
+    function renderDaySelectors() {
+      const runWrap = document.getElementById("run-days-selector");
+      const strWrap = document.getElementById("str-days-selector");
+
+      runWrap.innerHTML = DAYS.map((d, i) => `
+        <button type="button" class="day-toggle ${state.runDays.includes(i) ? "active-run" : ""}" data-day="${i}">${d}</button>
+      `).join("");
+
+      strWrap.innerHTML = DAYS.map((d, i) => `
+        <button type="button" class="day-toggle ${state.strDays.includes(i) ? "active-str" : ""}" data-day="${i}">${d}</button>
+      `).join("");
+
+      runWrap.querySelectorAll(".day-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.day);
+          state.runDays = state.runDays.includes(i) ? state.runDays.filter(x => x !== i) : [...state.runDays, i];
+          renderDaySelectors();
+        });
+      });
+
+      strWrap.querySelectorAll(".day-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.day);
+          state.strDays = state.strDays.includes(i) ? state.strDays.filter(x => x !== i) : [...state.strDays, i];
+          renderDaySelectors();
+        });
+      });
+    }
+
+    function updateRangeInfo() {
+      const sel = document.getElementById("cfg-level");
+      const infoEl = document.getElementById("range-info");
+      if (!sel || !infoEl) return;
+      const v = classifyVDOT(state.vdot, state.gender);
+      const lvl = sel.value === "" ? (/Inic/.test(v) ? 0 : /Inter/.test(v) ? 1 : 2) : Number(sel.value);
+      const r = (RANGES[state.goalKm] || RANGES[21.1])[lvl];
+      infoEl.textContent = `Faixa: ${r[0]} a ${r[1]} km/semana. O plano sobe até 10%/sem a partir do volume atual.`;
+    }
+
+    function renderRaceList() {
+      const list = document.getElementById("race-list");
+      const opt = (v, cur, t) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${t}</option>`;
+      list.innerHTML = (state.races || []).map((r, i) => `<div data-i="${i}" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+        <input type="date" data-k="date" value="${r.date}">
+        <select data-k="km">${[5, 10, 15, 21.1, 42.2].map(k => opt(k, r.km, k + " km")).join("")}</select>
+        <select data-k="pri">${opt("A", r.pri, "A: principal")}${opt("B", r.pri, "B: importante")}${opt("C", r.pri, "C: treino")}</select>
+        <button type="button" class="btn btn-secondary btn-sm">Remover</button></div>`).join("");
+      list.querySelectorAll("[data-i]").forEach(row => {
+        const i = Number(row.dataset.i);
+        row.querySelectorAll("[data-k]").forEach(el => el.onchange = () => { state.races[i][el.dataset.k] = el.value; saveState(); });
+        row.querySelector("button").onclick = () => { state.races.splice(i, 1); saveState(); renderRaceList(); };
+      });
+    }
+
+    function syncTestInputs() {
+      const cfg = TESTS[state.test];
+      document.getElementById("field-dist").style.display = (cfg.mode === "dist" || cfg.mode === "both") ? "flex" : "none";
+      document.getElementById("field-time").style.display = (cfg.mode === "time" || cfg.mode === "both") ? "flex" : "none";
+      document.querySelectorAll(".test-chip").forEach(c => c.classList.toggle("active", c.dataset.test === state.test));
+    }
+
+    function syncAllInputsFromState() {
+      document.getElementById("at-coach").value = state.coach || "";
+      document.getElementById("at-handle").value = state.handle || "";
+      document.getElementById("input-time").value = state.timeStr;
+      document.getElementById("input-dist").value = state.dist;
+      document.getElementById("input-gender").value = state.gender;
+      document.getElementById("cfg-name").value = state.athleteName;
+      document.getElementById("cfg-goal").value = String(state.goalKm);
+      document.getElementById("cfg-weeks").value = String(state.totalWeeks);
+      document.getElementById("cfg-start-vol").value = state.startVol;
+      document.getElementById("cfg-level").value = state.level ?? "";
+      document.getElementById("cfg-start").value = state.startDate || "";
+      document.getElementById("cfg-race").value = state.raceDate || "";
+      document.getElementById("cfg-weeks").disabled = !!state.raceDate;
+      syncTestInputs();
+      renderDaySelectors();
+      renderRaceList();
+      renderAthletesDropdown();
+    }
+
+    /* ---------- INICIALIZAÇÃO ---------- */
+    function init() {
+      loadState();
+      syncAllInputsFromState();
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Gestão de atletas
+      document.getElementById("at-coach").addEventListener("input", e => { state.coach = e.target.value; saveState(); });
+      document.getElementById("at-handle").addEventListener("input", e => { state.handle = e.target.value; saveState(); });
+
+      document.getElementById("at-save").addEventListener("click", () => {
+        const name = (state.athleteName || "").trim();
+        if (!name) { showToast("Informe o nome do atleta na aba Configurar."); return; }
+        saveState(true);
+        showToast(`Atleta "${name}" salvo!`);
+      });
+
+      document.getElementById("at-new").addEventListener("click", () => {
+        const newName = prompt("Nome do novo atleta:");
+        if (!newName || !newName.trim()) return;
+        saveState(true); // garante que o atual fique salvo
+        const coach = state.coach, handle = state.handle;
+        state = createDefaultState(newName.trim());
+        state.coach = coach;
+        state.handle = handle;
+        activeAthleteKey = newName.trim();
+        syncAllInputsFromState();
+        computeEvaluation();
+        generatePlan(true);
+        showToast(`Novo atleta "${state.athleteName}" criado!`);
+      });
+
+      document.getElementById("at-list").addEventListener("change", e => {
+        const selectedName = e.target.value;
+        const map = loadAthletesMap();
+        if (!selectedName || !map[selectedName]) return;
+        // Salva o atleta atual antes de trocar
+        if (activeAthleteKey && activeAthleteKey !== selectedName) {
+          saveState(true);
+        }
+        const loaded = loadAthletesMap()[selectedName];
+        state = { ...createDefaultState(selectedName), ...loaded, coach: state.coach, handle: state.handle };
+        activeAthleteKey = selectedName;
+        openDay = -1;
+        syncAllInputsFromState();
+        computeEvaluation();
+        renderMacroBars();
+        renderWeekEditor();
+        renderSummary();
+        saveState(false);
+        showToast(`Atleta "${selectedName}" carregado!`);
+      });
+
+      document.getElementById("at-del").addEventListener("click", () => {
+        const map = loadAthletesMap();
+        const target = document.getElementById("at-list").value || (state.athleteName || "").trim();
+        if (!target || !map[target]) { showToast("Nenhum atleta para excluir."); return; }
+        if (!confirm(`Excluir o atleta "${target}"?`)) return;
+        delete map[target];
+        storeAthletesMap(map);
+        const remaining = Object.keys(map).sort((a, b) => a.localeCompare(b, "pt-BR"));
+        if (remaining.length) {
+          const nextName = remaining[0];
+          state = { ...createDefaultState(nextName), ...map[nextName], coach: state.coach, handle: state.handle };
+          activeAthleteKey = nextName;
+        } else {
+          const coach = state.coach, handle = state.handle;
+          state = createDefaultState();
+          state.coach = coach; state.handle = handle;
+          activeAthleteKey = state.athleteName;
+          generatePlan(true);
+        }
+        syncAllInputsFromState();
+        computeEvaluation();
+        renderMacroBars();
+        renderWeekEditor();
+        renderSummary();
+        saveState(false);
+        showToast(`Atleta "${target}" excluído.`);
+      });
+
+      document.getElementById("at-export").addEventListener("click", async () => {
+        saveState(true);
+        const blob = new Blob([JSON.stringify(loadAthletesMap(), null, 2)], { type: "application/json" });
+        const ok = await downloadOrShareFile(blob, "plano-corre-backup.json", "Backup Plano Corre");
+        if (ok) showToast("Backup exportado!");
+      });
+
+      document.getElementById("at-file").addEventListener("change", async e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          const data = JSON.parse(await f.text());
+          if (data && typeof data === "object" && !Array.isArray(data)) {
+            if (storeAthletesMap({ ...loadAthletesMap(), ...data })) {
+              renderAthletesDropdown();
+              showToast("Backup restaurado!");
+            }
+          } else {
+            showToast("Arquivo inválido.");
+          }
+        } catch (x) {
+          showToast("Arquivo inválido.");
+        }
+        e.target.value = "";
+      });
+
+      // Testes de desempenho
+      document.querySelectorAll(".test-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.test = chip.dataset.test;
+          const cfg = TESTS[state.test];
+          if (cfg.defaultTime) {
+            state.timeStr = cfg.defaultTime;
+            document.getElementById("input-time").value = cfg.defaultTime;
+          }
+          if (cfg.defaultDist) {
+            state.dist = cfg.defaultDist;
+            document.getElementById("input-dist").value = cfg.defaultDist;
+          }
+          syncTestInputs();
+          computeEvaluation();
+        });
+      });
+
+      document.getElementById("input-time").addEventListener("input", e => { state.timeStr = e.target.value; computeEvaluation(); });
+      document.getElementById("input-dist").addEventListener("input", e => { state.dist = Number(e.target.value); computeEvaluation(); });
+      document.getElementById("input-gender").addEventListener("change", e => { state.gender = e.target.value; computeEvaluation(); });
+
+      // Configuração
+      document.getElementById("cfg-name").addEventListener("input", e => {
+        state.athleteName = e.target.value;
+        renderSummary();
+        saveState(true);
+      });
+      document.getElementById("cfg-goal").addEventListener("change", e => { state.goalKm = Number(e.target.value); updateRangeInfo(); saveState(); });
+      document.getElementById("cfg-weeks").addEventListener("change", e => { state.totalWeeks = Number(e.target.value); saveState(); });
+      document.getElementById("cfg-start-vol").addEventListener("input", e => { state.startVol = Number(e.target.value); saveState(); });
+      document.getElementById("cfg-level").addEventListener("change", e => { state.level = e.target.value; updateRangeInfo(); saveState(); });
+
+      document.getElementById("cfg-start").addEventListener("change", e => {
+        state.startDate = e.target.value ? isoD(monday(dateD(e.target.value))) : "";
+        e.target.value = state.startDate;
+        saveState();
+      });
+      document.getElementById("cfg-race").addEventListener("change", e => {
+        state.raceDate = e.target.value;
+        document.getElementById("cfg-weeks").disabled = !!state.raceDate;
+        saveState();
+      });
+      document.getElementById("race-add").addEventListener("click", () => {
+        state.races.push({ date: "", km: 10, pri: "B" });
+        renderRaceList();
+        saveState();
+      });
+
+      document.getElementById("btn-generate-plan").addEventListener("click", () => generatePlan(false));
+      document.getElementById("btn-reset-defaults").addEventListener("click", () => {
+        if (!confirm("Restaurar os valores padrão para este atleta?")) return;
+        const name = state.athleteName, coach = state.coach, handle = state.handle;
+        state = createDefaultState(name);
+        state.coach = coach; state.handle = handle;
+        syncAllInputsFromState();
+        computeEvaluation();
+        generatePlan(true);
+        showToast("Valores padrão restaurados.");
+      });
+
+      // Navegação de semanas
+      document.getElementById("btn-prev-week").addEventListener("click", () => {
+        if (state.selectedWeek > 0) {
+          state.selectedWeek--;
+          openDay = -1;
+          renderMacroBars();
+          renderWeekEditor();
+        }
+      });
+      document.getElementById("btn-next-week").addEventListener("click", () => {
+        if (state.selectedWeek < state.plan.length - 1) {
+          state.selectedWeek++;
+          openDay = -1;
+          renderMacroBars();
+          renderWeekEditor();
+        }
+      });
+
+      document.getElementById("wk-note").addEventListener("input", e => {
+        const wk = state.plan[state.selectedWeek];
+        if (!wk) return;
+        state.notes[wk.week] = e.target.value;
+        saveState();
+      });
+
+      // Exportações
+      document.getElementById("btn-copy-whatsapp").addEventListener("click", copyWeekWhatsApp);
+      document.getElementById("btn-open-intervals").addEventListener("click", openIntervalsModal);
+      document.getElementById("btn-summary-intervals").addEventListener("click", openIntervalsModal);
+      document.getElementById("btn-copy-summary").addEventListener("click", copyFullSummary);
+      document.getElementById("btn-download-pdf").addEventListener("click", exportAthletePDF);
+      document.getElementById("btn-print-pdf").addEventListener("click", () => { buildPrint(); window.print(); });
+
+      // Modal Intervals.icu
+      document.getElementById("icu-modal-close").addEventListener("click", () => document.getElementById("icu-modal").classList.remove("open"));
+      document.getElementById("icu-modal").addEventListener("click", e => { if (e.target.id === "icu-modal") e.target.classList.remove("open"); });
+      document.getElementById("icu-scope-tabs").addEventListener("click", e => {
+        const b = e.target.closest(".icu-scope-btn");
+        if (!b) return;
+        icuScope = b.dataset.scope;
+        updateIcuScopeUI();
+      });
+      document.getElementById("icu-push-api").addEventListener("click", pushToIntervalsAPI);
+      document.getElementById("icu-download-zip").addEventListener("click", downloadIcuZip);
+      document.getElementById("icu-copy-week-txt").addEventListener("click", () => {
+        const txt = buildIntervalsScopeText(icuScope);
+        if (!txt) { showToast("Nenhum treino neste período."); return; }
+        copyText(txt, "Treinos copiados no formato Intervals.icu!");
+      });
+      document.getElementById("icu-download-week-txt").addEventListener("click", async () => {
+        const { idxs } = collectIcuWorkouts(icuScope);
+        const txt = buildIntervalsScopeText(icuScope);
+        if (!txt) { showToast("Nenhum treino neste período."); return; }
+        const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+        const tag = icuScope === "week" ? `s${idxs[0] + 1}` : (icuScope === "month" ? `s${idxs[0] + 1}-a-s${idxs[idxs.length - 1] + 1}` : "planilha-completa");
+        const fname = `plano-corre-${slugify(state.athleteName)}-${tag}-intervals.txt`;
+        const ok = await downloadOrShareFile(blob, fname, "Treinos Intervals.icu (.txt)");
+        if (ok) showToast("Arquivo .TXT gerado!");
+      });
+
+      computeEvaluation();
+      if (!state.plan || !state.plan.length) {
+        generatePlan(true);
+      } else {
+        renderMacroBars();
+        renderWeekEditor();
+        renderSummary();
+        saveState(true);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
