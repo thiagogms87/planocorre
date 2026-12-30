@@ -298,6 +298,20 @@
       border: 1px solid #18181B;
     }
 
+    .btn-danger {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FCA5A5;
+    }
+    .btn-danger:hover {
+      background: #FEE2E2;
+      border-color: #EF4444;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-sm {
       padding: 7px 12px;
       font-size: 0.78rem;
@@ -750,6 +764,41 @@
     }
     .icu-status.ok { color: #15803D; }
     .icu-status.err { color: #DC2626; }
+    .icu-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .icu-mode-toggle {
+      display: inline-flex;
+      gap: 4px;
+      background: #FFFFFF;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .icu-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .icu-mode-btn.active {
+      background: #18181B;
+      color: #FFD400;
+    }
 
     /* Toast */
     .toast {
@@ -1203,11 +1252,19 @@
       </div>
       <p id="icu-scope-summary" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;"></p>
 
-      <!-- Opção 1: Envio direto via API -->
+      <div class="icu-mode-row">
+        <span style="font-size:0.72rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em;">Alvo no relógio</span>
+        <div class="icu-mode-toggle" id="icu-mode-toggle">
+          <button type="button" class="icu-mode-btn active" data-mode="pace">Ritmo exato (min/km)</button>
+          <button type="button" class="icu-mode-btn" data-mode="zone">Zona (Z1–Z5)</button>
+        </div>
+      </div>
+
+      <!-- Opção 1: Envio e exclusão direto via API -->
       <div class="icu-box">
-        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">🚀 Enviar direto pro Calendário (em lote)</div>
+        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">🚀 Sincronizar direto no Calendário (em lote)</div>
         <p style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">
-          No Intervals.icu, vá em <strong>Configurações → Developer Settings</strong> para copiar sua <strong>API Key</strong>. Para sua própria conta use ID <strong>0</strong>; para um aluno, use o ID dele (ex.: <code>i12345</code>).
+          No Intervals.icu, vá em <strong>Configurações → Developer Settings</strong> para copiar sua <strong>API Key</strong>. Use ID <strong>0</strong> para a própria conta ou o ID do aluno (ex.: <code>i12345</code>). Com <strong>Ritmo exato</strong>, as faixas em <code>min/km</code> já vão direto nas etapas do treino, sem precisar configurar zonas lá.
         </p>
         <div class="form-grid" style="grid-template-columns:1.3fr 0.7fr; gap:8px;">
           <div class="field">
@@ -1220,8 +1277,12 @@
           </div>
         </div>
         <div class="btn-row" style="margin-top:10px;">
-          <button type="button" class="btn btn-primary btn-sm" id="icu-push-api" style="flex:1;">🚀 Enviar direto pro Intervals.icu</button>
+          <button type="button" class="btn btn-primary btn-sm" id="icu-push-api" style="flex:1;">🚀 Enviar direto</button>
+          <button type="button" class="btn btn-danger btn-sm" id="icu-delete-api">🗑️ Apagar enviados</button>
         </div>
+        <p style="font-size:0.7rem; color:var(--muted); margin-top:6px;">
+          <strong>Apagar enviados</strong> remove apenas treinos planejados criados pelo Plano Corre no período selecionado — nunca apaga corridas realizadas nem treinos manuais.
+        </p>
         <div class="icu-status" id="icu-api-status"></div>
       </div>
 
@@ -1229,7 +1290,7 @@
       <div class="icu-box">
         <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">📦 Baixar pacote de arquivos (sem API Key)</div>
         <p style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">
-          Baixe um único <strong>.ZIP</strong> com todos os arquivos <strong>.ZWO</strong> do período para importar em lote na Biblioteca do Intervals.icu, ou leve o texto completo.
+          O <strong>.TXT</strong> segue o alvo selecionado acima (ritmo exato ou zona). Já o <strong>.ZIP (.ZWO)</strong> usa intensidade relativa ao limiar configurado no Intervals.icu.
         </p>
         <div class="btn-row" style="margin-top:0;">
           <button type="button" class="btn btn-dark btn-sm" id="icu-download-zip">📦 Baixar .ZIP (.ZWO)</button>
@@ -2052,25 +2113,70 @@
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function buildIntervalsTextForDay(wIdx, dIdx) {
+    const ICU_KEY_STORE = "plano_corre_icu_apikey";
+    const ICU_MODE_STORE = "plano_corre_icu_mode";
+    let icuScope = "week"; // "week" | "month" | "all"
+    let icuTargetMode = (() => {
+      try {
+        const saved = localStorage.getItem(ICU_MODE_STORE);
+        return saved === "zone" ? "zone" : "pace";
+      } catch (e) {
+        return "pace";
+      }
+    })();
+
+    function formatIcuPaceSec(sec) {
+      return formatPace(Math.max(120, Math.round(sec)));
+    }
+
+    function getZoneBoundsSec(d, zi) {
+      const z = zoneFor(d, zi);
+      if (z && isFinite(z.fastSec) && isFinite(z.slowSec)) {
+        return { fast: Math.min(z.fastSec, z.slowSec), slow: Math.max(z.fastSec, z.slowSec), code: z.code };
+      }
+      const nums = String(z?.range || "").match(/(\d+):(\d\d)/g) || [];
+      if (nums.length >= 2) {
+        const toSec = s => { const [mm, ss] = s.split(":").map(Number); return mm * 60 + ss; };
+        const a = toSec(nums[0]), b = toSec(nums[1]);
+        return { fast: Math.min(a, b), slow: Math.max(a, b), code: z?.code || `Z${zi + 1}` };
+      }
+      const mid = z?.midSec || 330;
+      return { fast: mid - 10, slow: mid + 10, code: z?.code || `Z${zi + 1}` };
+    }
+
+    function icuPaceTarget(d, zi, mode = icuTargetMode) {
+      if (mode === "zone") return `Z${zi + 1} Pace`;
+      const b = getZoneBoundsSec(d, zi);
+      return `${formatIcuPaceSec(b.fast)}-${formatIcuPaceSec(b.slow)}/km Pace`;
+    }
+
+    function buildIntervalsTextForDay(wIdx, dIdx, mode = icuTargetMode) {
       const wk = state.plan[wIdx];
       const d = wk.days[dIdx];
       const m = WORKOUT_TYPES[d.type];
       if (!m || !m.isRun) return "";
       const total = getWeekVolume(wk);
-      const zCode = `Z${m.zone + 1}`;
       const p = split(d, total);
       const lines = [];
 
       if (d.type === "prova") {
         lines.push(`Prova ${d.km} km`);
-        lines.push(`- ${d.km}km Z4 Pace`);
+        if (mode === "zone") {
+          lines.push(`- ${d.km}km Z4 Pace`);
+        } else {
+          const distM = Number(d.km) * 1000;
+          const mins = predictRaceMinutes(state.vdot, distM);
+          const off = (state.paceAdj || []).filter(a => wIdx >= a.from).reduce((t, a) => t + a.sec, 0);
+          const raceSec = (mins * 60) / Number(d.km) + off;
+          lines.push(`- ${d.km}km ${formatIcuPaceSec(raceSec - 3)}-${formatIcuPaceSec(raceSec + 3)}/km Pace`);
+        }
         return lines.join("\n");
       }
 
-      if (!p.easy) {
+      if (!p.easy || p.main <= 0) {
+        const targetZi = (!p.easy) ? m.zone : 1;
         lines.push(`${nameOf(d)}`);
-        lines.push(`- ${d.km}km ${zCode} Pace`);
+        lines.push(`- ${d.km}km ${icuPaceTarget(d, targetZi, mode)}`);
         return lines.join("\n");
       }
 
@@ -2078,24 +2184,24 @@
       const cd = r1(p.easy - wu);
       if (wu > 0) {
         lines.push("Aquecimento");
-        lines.push(`- ${wu}km Z2 Pace`);
+        lines.push(`- ${wu}km ${icuPaceTarget(d, 1, mode)}`);
         lines.push("");
       }
 
       if (p.reps > 0) {
-        const restMin = Math.round(p.restSec / 60);
+        const restMin = Math.max(1, Math.round(p.restSec / 60));
         lines.push(`Principal ${p.reps}x`);
-        lines.push(`- ${p.repMeters}m ${zCode} Pace`);
-        lines.push(`- ${restMin}m Z1 Pace`);
+        lines.push(`- ${p.repMeters}m ${icuPaceTarget(d, m.zone, mode)}`);
+        lines.push(`- ${restMin}m ${icuPaceTarget(d, 0, mode)}`);
       } else {
         lines.push("Principal");
-        lines.push(`- ${p.main}km ${zCode} Pace`);
+        lines.push(`- ${p.main}km ${icuPaceTarget(d, m.zone, mode)}`);
       }
 
       if (cd > 0) {
         lines.push("");
         lines.push("Desaquecimento");
-        lines.push(`- ${cd}km Z2 Pace`);
+        lines.push(`- ${cd}km ${icuPaceTarget(d, 1, mode)}`);
       }
       return lines.join("\n");
     }
@@ -2179,8 +2285,7 @@
       if (ok) showToast(`Arquivo ${filename} gerado!`);
     }
 
-    let icuScope = "week"; // "week" | "month" | "all"
-    const ICU_KEY_STORE = "plano_corre_icu_apikey";
+
 
     function getIcuWeekIndices(scope = icuScope) {
       if (!state.plan || !state.plan.length) return [];
@@ -2367,7 +2472,9 @@
         external_id: `planocorre-${slugify(state.athleteName)}-${it.iso}-w${it.wk.week}-d${it.dIdx}`
       }));
 
+      const delBtn = document.getElementById("icu-delete-api");
       btn.disabled = true;
+      if (delBtn) delBtn.disabled = true;
       statusEl.className = "icu-status";
       statusEl.textContent = `Enviando ${payload.length} treinos para o Intervals.icu...`;
 
@@ -2386,15 +2493,175 @@
             ? "API Key ou ID do atleta sem permissão (verifique em Developer Settings)."
             : `Erro ${res.status}: ${errTxt.slice(0, 120)}`);
         }
+        const modeMsg = icuTargetMode === "pace" ? " com ritmo exato (min/km)" : " por zona (Z1–Z5)";
         statusEl.className = "icu-status ok";
-        statusEl.textContent = `✅ ${payload.length} treinos enviados para o calendário do Intervals.icu!`;
+        statusEl.textContent = `✅ ${payload.length} treinos enviados${modeMsg} para o Intervals.icu!`;
         showToast(`${payload.length} treinos enviados pro Intervals.icu!`);
       } catch (err) {
         statusEl.className = "icu-status err";
         statusEl.textContent = err.message || "Falha ao conectar com o Intervals.icu.";
       } finally {
         btn.disabled = false;
+        if (delBtn) delBtn.disabled = false;
       }
+    }
+
+    async function deleteFromIntervalsAPI() {
+      const statusEl = document.getElementById("icu-api-status");
+      const delBtn = document.getElementById("icu-delete-api");
+      const pushBtn = document.getElementById("icu-push-api");
+      const apiKey = (document.getElementById("icu-api-key").value || "").trim();
+      const athleteId = (document.getElementById("icu-athlete-id").value || "0").trim() || "0";
+
+      if (!apiKey) {
+        statusEl.className = "icu-status err";
+        statusEl.textContent = "Informe sua API Key do Intervals.icu.";
+        return;
+      }
+
+      try { localStorage.setItem(ICU_KEY_STORE, apiKey); } catch (e) {}
+      state.icuAthleteId = athleteId;
+      saveState();
+
+      ensurePlanStartDate();
+      const idxs = getIcuWeekIndices(icuScope);
+      if (!idxs.length) {
+        statusEl.className = "icu-status err";
+        statusEl.textContent = "Nenhuma semana selecionada.";
+        return;
+      }
+
+      const oldest = isoForDay(idxs[0], 0);
+      const newest = isoForDay(idxs[idxs.length - 1], 6);
+      const oldestBr = oldest.split("-").reverse().join("/");
+      const newestBr = newest.split("-").reverse().join("/");
+      const athletePrefix = `planocorre-${slugify(state.athleteName)}-`;
+      const authHeader = "Basic " + btoa("API_KEY:" + apiKey);
+
+      delBtn.disabled = true;
+      if (pushBtn) pushBtn.disabled = true;
+      statusEl.className = "icu-status";
+      statusEl.textContent = `Buscando treinos do Plano Corre (${oldestBr} a ${newestBr})...`;
+
+      try {
+        const listRes = await fetch(
+          `https://intervals.icu/api/v1/athlete/${encodeURIComponent(athleteId)}/events?oldest=${encodeURIComponent(oldest)}&newest=${encodeURIComponent(newest)}`,
+          { method: "GET", headers: { "Authorization": authHeader } }
+        );
+        if (!listRes.ok) {
+          const errTxt = await listRes.text().catch(() => "");
+          throw new Error(listRes.status === 401 || listRes.status === 403
+            ? "API Key ou ID do atleta sem permissão (verifique em Developer Settings)."
+            : `Erro ao consultar calendário (${listRes.status}): ${errTxt.slice(0, 120)}`);
+        }
+
+        const events = await listRes.json();
+        const allArr = Array.isArray(events) ? events : [];
+        let targets = allArr.filter(ev =>
+          ev && ev.category === "WORKOUT" && ev.id != null &&
+          typeof ev.external_id === "string" && ev.external_id.startsWith(athletePrefix)
+        );
+        let fallbackAllPc = false;
+
+        if (!targets.length) {
+          const anyPc = allArr.filter(ev =>
+            ev && ev.category === "WORKOUT" && ev.id != null &&
+            typeof ev.external_id === "string" && ev.external_id.startsWith("planocorre-")
+          );
+          if (anyPc.length) {
+            targets = anyPc;
+            fallbackAllPc = true;
+          }
+        }
+
+        if (!targets.length) {
+          statusEl.className = "icu-status";
+          statusEl.textContent = `Nenhum treino do Plano Corre encontrado entre ${oldestBr} e ${newestBr}.`;
+          return;
+        }
+
+        const preview = targets.slice(0, 5).map(ev => {
+          const dt = String(ev.start_date_local || "").slice(0, 10).split("-").reverse().join("/");
+          return `• ${dt}: ${ev.name || "Treino"}`;
+        }).join("\n");
+        const extraLine = targets.length > 5 ? `\n... e mais ${targets.length - 5} treino(s).` : "";
+        const labelExtra = fallbackAllPc ? " (encontrados com outro nome de atleta)" : "";
+
+        const ok = confirm(
+          `Apagar ${targets.length} treino(s) do Plano Corre no Intervals.icu${labelExtra}?\nPeríodo: ${oldestBr} a ${newestBr}\n\n${preview}${extraLine}`
+        );
+        if (!ok) {
+          statusEl.className = "icu-status";
+          statusEl.textContent = "Exclusão cancelada.";
+          return;
+        }
+
+        let deleted = 0;
+        let failed = 0;
+        for (let i = 0; i < targets.length; i++) {
+          const ev = targets[i];
+          statusEl.textContent = `Apagando ${i + 1} de ${targets.length}...`;
+          const delRes = await fetch(
+            `https://intervals.icu/api/v1/athlete/${encodeURIComponent(athleteId)}/events/${encodeURIComponent(ev.id)}`,
+            { method: "DELETE", headers: { "Authorization": authHeader } }
+          );
+          if (delRes.ok || delRes.status === 204 || delRes.status === 404) {
+            deleted++;
+          } else {
+            failed++;
+          }
+        }
+
+        if (failed === 0) {
+          statusEl.className = "icu-status ok";
+          statusEl.textContent = `✅ ${deleted} treino(s) apagado(s) do Intervals.icu!`;
+          showToast(`${deleted} treinos apagados do Intervals.icu!`);
+        } else {
+          statusEl.className = "icu-status err";
+          statusEl.textContent = `⚠️ ${deleted} apagado(s), ${failed} com erro. Tente novamente.`;
+        }
+      } catch (err) {
+        statusEl.className = "icu-status err";
+        statusEl.textContent = err.message || "Falha ao apagar treinos no Intervals.icu.";
+      } finally {
+        delBtn.disabled = false;
+        if (pushBtn) pushBtn.disabled = false;
+      }
+    }
+
+    function updateIcuModeUI() {
+      document.querySelectorAll(".icu-mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === icuTargetMode);
+      });
+    }
+
+    function renderIcuDaysList() {
+      const wIdx = state.selectedWeek;
+      const wk = state.plan[wIdx];
+      const list = document.getElementById("icu-days-list");
+      if (!wk || !list) return;
+      const runs = wk.days.map((d, i) => ({ d, i })).filter(x => WORKOUT_TYPES[x.d.type].isRun);
+      if (!runs.length) {
+        list.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Nenhum treino de corrida nesta semana.</p>`;
+        return;
+      }
+      list.innerHTML = runs.map(({ d, i }) => {
+        const preview = buildIntervalsTextForDay(wIdx, i).replace(/\n+/g, " · ");
+        return `
+          <div class="icu-day-row">
+            <div class="icu-day-info">
+              <strong>${dl(wIdx, i)} · ${nameOf(d)} (${d.km} km)</strong>
+              <span>${esc(preview)}</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-dark btn-sm" data-m-zwo="${i}">📥 .ZWO</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-m-txt="${i}">📋 Texto</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      list.querySelectorAll("[data-m-zwo]").forEach(b => b.onclick = () => exportDayZWO(wIdx, Number(b.dataset.mZwo)));
+      list.querySelectorAll("[data-m-txt]").forEach(b => b.onclick = () => copyText(buildIntervalsTextForDay(wIdx, Number(b.dataset.mTxt)), "Texto do treino copiado!"));
     }
 
     function updateIcuScopeUI() {
@@ -2403,15 +2670,17 @@
       });
       const { idxs, items } = collectIcuWorkouts(icuScope);
       const sumEl = document.getElementById("icu-scope-summary");
-      if (!items.length) {
-        sumEl.textContent = "Nenhum treino de corrida encontrado neste período.";
+      if (!idxs.length) {
+        sumEl.textContent = "Nenhuma semana encontrada.";
       } else {
-        const firstDt = items[0].iso.split("-").reverse().join("/");
-        const lastDt = items[items.length - 1].iso.split("-").reverse().join("/");
+        const firstDt = isoForDay(idxs[0], 0).split("-").reverse().join("/");
+        const lastDt = isoForDay(idxs[idxs.length - 1], 6).split("-").reverse().join("/");
         const rangeLbl = idxs.length === 1
           ? `Semana ${idxs[0] + 1}`
           : `Semanas ${idxs[0] + 1} a ${idxs[idxs.length - 1] + 1}`;
-        sumEl.innerHTML = `<strong>${rangeLbl}</strong> · ${items.length} treinos de corrida (${firstDt} a ${lastDt})`;
+        sumEl.innerHTML = items.length
+          ? `<strong>${rangeLbl}</strong> · ${items.length} treinos de corrida (${firstDt} a ${lastDt})`
+          : `<strong>${rangeLbl}</strong> · Nenhum treino de corrida (${firstDt} a ${lastDt})`;
       }
     }
 
@@ -2427,29 +2696,9 @@
       document.getElementById("icu-api-status").textContent = "";
       document.getElementById("icu-api-status").className = "icu-status";
 
+      updateIcuModeUI();
       updateIcuScopeUI();
-
-      const total = getWeekVolume(wk);
-      const runs = wk.days.map((d, i) => ({ d, i })).filter(x => WORKOUT_TYPES[x.d.type].isRun);
-      const list = document.getElementById("icu-days-list");
-      if (!runs.length) {
-        list.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Nenhum treino de corrida nesta semana.</p>`;
-      } else {
-        list.innerHTML = runs.map(({ d, i }) => `
-          <div class="icu-day-row">
-            <div class="icu-day-info">
-              <strong>${dl(wIdx, i)} · ${nameOf(d)} (${d.km} km)</strong>
-              <span>${short(d, total)}</span>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-dark btn-sm" data-m-zwo="${i}">📥 .ZWO</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-m-txt="${i}">📋 Texto</button>
-            </div>
-          </div>
-        `).join("");
-        list.querySelectorAll("[data-m-zwo]").forEach(b => b.onclick = () => exportDayZWO(wIdx, Number(b.dataset.mZwo)));
-        list.querySelectorAll("[data-m-txt]").forEach(b => b.onclick = () => copyText(buildIntervalsTextForDay(wIdx, Number(b.dataset.mTxt)), "Texto do treino copiado!"));
-      }
+      renderIcuDaysList();
       document.getElementById("icu-modal").classList.add("open");
     }
 
@@ -3024,7 +3273,16 @@
         icuScope = b.dataset.scope;
         updateIcuScopeUI();
       });
+      document.getElementById("icu-mode-toggle").addEventListener("click", e => {
+        const b = e.target.closest(".icu-mode-btn");
+        if (!b) return;
+        icuTargetMode = b.dataset.mode === "zone" ? "zone" : "pace";
+        try { localStorage.setItem(ICU_MODE_STORE, icuTargetMode); } catch (err) {}
+        updateIcuModeUI();
+        renderIcuDaysList();
+      });
       document.getElementById("icu-push-api").addEventListener("click", pushToIntervalsAPI);
+      document.getElementById("icu-delete-api").addEventListener("click", deleteFromIntervalsAPI);
       document.getElementById("icu-download-zip").addEventListener("click", downloadIcuZip);
       document.getElementById("icu-copy-week-txt").addEventListener("click", () => {
         const txt = buildIntervalsScopeText(icuScope);
